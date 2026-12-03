@@ -258,6 +258,7 @@ function VocabBlock({ b }) {
                 <div className="var big">{cur.ar}</div>
                 {cur.m && <div className="vm" dir="ltr">{cur.m}</div>}
                 {cur.ex && <div className="vex" dir="ltr">{cur.ex}</div>}
+                {cur.exAr && <div className="vex-ar"><Mixed text={cur.exAr} /></div>}
               </div>
             )}
           </div>

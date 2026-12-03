@@ -479,6 +479,7 @@ export const unit2 = {
             v('shimmered', 'تلألأ', 'to shine with a soft, slightly moving light', 'The Nile shimmered softly beside us.'),
             v('pedal stroke', 'ضغطة دواسة', 'a single push of the pedal when cycling'),
             v('sense of achievement', 'إحساس بالإنجاز', 'a strong, proud feeling gained from completing something difficult'),
+            v('kept going', 'استمر / كمّل', 'continued doing something even though it was difficult'),
             v('stillness', 'سكون', 'a state of no movement or activity'),
             v('ached', 'تألّم / وجع', 'felt a continuous dull pain'),
             v('effortless', 'بلا مجهود / سهل', 'needing no effort'),

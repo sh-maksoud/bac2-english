@@ -1,5 +1,6 @@
 // An example sentence (with Arabic translation) for every vocabulary word, so students see the word in use.
 export const EXAMPLES = {
+  'kept going': ['I was exhausted, but I kept going until we reached the end of the road.', 'كنت منهكًا، لكني واصلت حتى وصلنا إلى نهاية الطريق.'],
   'highlight-reel effect': ['Because of the highlight-reel effect, her friends\' lives looked perfect online.', 'بسبب تأثير أبرز اللقطات، بدت حياة أصدقائها مثالية على الإنترنت.'],
   'social comparison': ['Social comparison can make teenagers feel that they are not good enough.', 'المقارنة الاجتماعية قد تجعل المراهقين يشعرون أنهم ليسوا جيدين بما يكفي.'],
   'evaluative adjective': ['"Amazing" is an evaluative adjective because it shows the writer\'s opinion.', 'كلمة "مذهل" صفة تقييمية لأنها تُظهر رأي الكاتب.'],
@@ -144,4 +145,25 @@ export const EXAMPLES = {
   'recycling': ['Recycling paper saves trees and energy.', 'إعادة تدوير الورق توفر الأشجار والطاقة.'],
   'efficiency': ['LED lamps improve energy efficiency at home.', 'مصابيح LED تحسّن كفاءة الطاقة في البيت.'],
   'e-waste': ['Old phones and laptops are e-waste and should be recycled safely.', 'الهواتف والحواسيب القديمة مخلفات إلكترونية ويجب إعادة تدويرها بأمان.'],
+}
+
+// Arabic translations for the example sentences that come from the Ministry book itself
+export const EX_AR = {
+  'highlight-reel effect': 'صورها المثالية مثال على تأثير "أبرز اللقطات".',
+  'social comparison': 'المقارنة الاجتماعية المستمرة قد تُضعف الثقة بالنفس.',
+  'evaluative adjective': 'كلمة "مذهل" صفة تقييمية.',
+  'sedentary': 'العادات قليلة الحركة المعتمدة على الشاشات منتشرة بين المراهقين.',
+  'underestimated': 'كثيرًا ما يُستهان بأهمية النوم.',
+  'measurable': 'انخفاض ملحوظ يمكن قياسه في هرمونات التوتر',
+  'replicate': 'الأنشطة في الهواء الطلق تقدم مزايا لا تستطيع الشاشات أن تكررها.',
+  'interfere': 'التصفح في وقت متأخر من الليل قد يؤثر سلبًا على النوم.',
+  'boundaries': 'ضع حدودًا واضحة، مثل تجنّب الهاتف قبل النوم.',
+  'engagement': 'ثلاثون دقيقة من الانخراط في نشاط إبداعي يوميًا',
+  'insisted': 'أصرّ صديقي على أن أنضم إليه.',
+  'wore on': 'مع مرور الصباح تدريجيًا',
+  'shimmered': 'تلألأ النيل بهدوء بجانبنا.',
+  'massive': 'الأعمدة الضخمة في قاعة الأعمدة الكبرى',
+  'accumulated': 'مكان من الذكريات المتراكمة',
+  'representative': 'ممثل الآلهة على الأرض',
+  'submerged': 'موقع غارق تحت الماء قرب الإسكندرية',
 }

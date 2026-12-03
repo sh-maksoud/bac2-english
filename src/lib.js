@@ -1,0 +1,142 @@
+import { useEffect, useState } from 'react'
+import { DICT as D1 } from './data/dict.js'
+import { DICT2 } from './data/dict2.js'
+const DICT = { ...D1, ...DICT2 }
+
+/* ---------- hash routing ---------- */
+export function useRoute() {
+  const get = () => (window.location.hash.replace(/^#/, '') || '/')
+  const [route, setRoute] = useState(get())
+  useEffect(() => {
+    const on = () => { setRoute(get()); window.scrollTo({ top: 0 }) }
+    window.addEventListener('hashchange', on)
+    return () => window.removeEventListener('hashchange', on)
+  }, [])
+  return route
+}
+export const go = (path) => { window.location.hash = path }
+
+/* ---------- local storage helpers ---------- */
+export function load(key, fallback) {
+  try {
+    const v = localStorage.getItem(key)
+    return v == null ? fallback : JSON.parse(v)
+  } catch { return fallback }
+}
+export function save(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)) } catch { /* ignore */ }
+}
+export function useStored(key, fallback) {
+  const [v, setV] = useState(() => load(key, fallback))
+  useEffect(() => { save(key, v) }, [key, v])
+  return [v, setV]
+}
+
+/* ---------- text to speech (single play/stop toggle) ---------- */
+let currentId = null
+const listeners = new Set()
+function notify() { listeners.forEach((fn) => fn(currentId)) }
+
+function pickVoice() {
+  const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : []
+  return (
+    voices.find((v) => /en-GB/i.test(v.lang) && /female|libby|sonia|google uk/i.test(v.name)) ||
+    voices.find((v) => /en-GB/i.test(v.lang)) ||
+    voices.find((v) => /en-US/i.test(v.lang)) ||
+    voices.find((v) => /^en/i.test(v.lang)) || null
+  )
+}
+
+export function speak(text, id = text, rate = 0.9) {
+  const synth = window.speechSynthesis
+  if (!synth) return
+  if (currentId === id) { synth.cancel(); currentId = null; notify(); return }
+  synth.cancel()
+  const u = new SpeechSynthesisUtterance(text)
+  const v = pickVoice()
+  if (v) u.voice = v
+  u.lang = v ? v.lang : 'en-GB'
+  u.rate = rate
+  u.onend = u.onerror = () => { if (currentId === id) { currentId = null; notify() } }
+  currentId = id
+  notify()
+  synth.speak(u)
+}
+export function useSpeaking(id) {
+  const [on, setOn] = useState(currentId === id)
+  useEffect(() => {
+    const fn = (cur) => setOn(cur === id)
+    listeners.add(fn)
+    return () => listeners.delete(fn)
+  }, [id])
+  return on
+}
+
+/* ---------- dictionary lookup ---------- */
+const extra = {}
+export function registerWords(pairs) {
+  pairs.forEach(([w, ar]) => {
+    const k = w.toLowerCase().trim()
+    if (k && ar && !extra[k]) extra[k] = ar
+  })
+}
+
+function candidates(w) {
+  const c = [w]
+  const add = (x) => { if (x && x.length > 1 && !c.includes(x)) c.push(x) }
+  if (w.endsWith("'s") || w.endsWith('’s')) add(w.slice(0, -2))
+  if (w.endsWith('ies')) add(w.slice(0, -3) + 'y')
+  if (w.endsWith('es')) add(w.slice(0, -2))
+  if (w.endsWith('s')) add(w.slice(0, -1))
+  if (w.endsWith('ied')) add(w.slice(0, -3) + 'y')
+  if (w.endsWith('ed')) { add(w.slice(0, -2)); add(w.slice(0, -1)); const b = w.slice(0, -2); if (/(.)\1$/.test(b)) add(b.slice(0, -1)) }
+  if (w.endsWith('ing')) { const b = w.slice(0, -3); add(b); add(b + 'e'); if (/(.)\1$/.test(b)) add(b.slice(0, -1)) }
+  if (w.endsWith('ly')) { add(w.slice(0, -2)); if (w.endsWith('ily')) add(w.slice(0, -3) + 'y'); if (w.endsWith('ally')) add(w.slice(0, -4)) }
+  if (w.endsWith('er')) { add(w.slice(0, -2)); add(w.slice(0, -1)) }
+  if (w.endsWith('est')) { add(w.slice(0, -3)); add(w.slice(0, -2)) }
+  if (w.endsWith('ness')) add(w.slice(0, -4))
+  if (w.endsWith('ment')) add(w.slice(0, -4))
+  return c
+}
+
+export function lookupLocal(raw) {
+  const w = raw.toLowerCase().replace(/[’]/g, "'").replace(/^[^a-z]+|[^a-z]+$/g, '')
+  for (const k of candidates(w)) {
+    if (extra[k]) return { word: k, ar: extra[k] }
+    if (DICT[k]) return { word: k, ar: DICT[k] }
+  }
+  if (w.includes('-')) {
+    const parts = w.split('-').filter(Boolean).map((x) => lookupLocal(x))
+    if (parts.length && parts.every(Boolean)) return { word: w, ar: parts.map((x) => x.ar.split(' / ')[0]).join(' + ') }
+  }
+  return null
+}
+
+export async function lookupOnline(word) {
+  const key = 'tr:' + word.toLowerCase()
+  const cached = load(key, null)
+  if (cached) return cached
+  try {
+    const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ar&dt=t&q=' + encodeURIComponent(word))
+    const j = await r.json()
+    const t = j && j[0] && j[0].map((x) => x[0]).join('')
+    if (t) { save(key, t); return t }
+  } catch { /* try next */ }
+  try {
+    const r = await fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(word) + '&langpair=en|ar')
+    const j = await r.json()
+    const t = j && j.responseData && j.responseData.translatedText
+    if (t && !/MYMEMORY|INVALID/i.test(t)) { save(key, t); return t }
+  } catch { /* offline */ }
+  return null
+}
+
+/* ---------- global Arabic translation mode ---------- */
+let arMode = load('arMode', true)
+const arListeners = new Set()
+export function setArMode(v) { arMode = v; save('arMode', v); arListeners.forEach((fn) => fn(v)) }
+export function useArMode() {
+  const [v, setV] = useState(arMode)
+  useEffect(() => { arListeners.add(setV); return () => arListeners.delete(setV) }, [])
+  return v
+}

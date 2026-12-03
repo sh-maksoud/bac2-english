@@ -225,12 +225,6 @@ function Home() {
         </div>
       </section>
 
-      <div className="how2">
-        <div><b>👆</b><span><strong>Tap any word</strong> to see its meaning and hear it</span></div>
-        <div><b>🌐</b><span><strong>Arabic ON / OFF</strong> button at the top shows or hides all translation</span></div>
-        <div><b>🔊</b><span><strong>Listen</strong> to any text – 4 voices &amp; speeds in ⚙️</span></div>
-        <div><b>✔</b><span><strong>Every question</strong> has a model answer with translation</span></div>
-      </div>
 
       <h2 className="sec-title">Units</h2>
       <div className="unit-grid">
@@ -244,12 +238,21 @@ function Home() {
         ))}
         {REVIEWS.map((r) => (
           <a key={r.id} href={'#/review/' + r.id} className="unit-card rev-card">
-            <span className="concept">Cumulative review</span>
-            <h3>Consolidation Review {r.id}</h3>
+            <span className="concept">Revision test · Units {r.id === 'A' ? '1 & 2' : '3 & 4'}</span>
+            <h3>🧩 Revision Test {r.id}</h3>
             <p>{r.titleAr}</p>
           </a>
         ))}
       </div>
+      <details className="howto">
+        <summary>💡 How to use this site</summary>
+        <div className="how2">
+          <div><b>👆</b><span><strong>Tap any word</strong> to see its meaning and hear it</span></div>
+          <div><b>🌐</b><span><strong>Arabic ON / OFF</strong> button at the top shows or hides all translation</span></div>
+          <div><b>🔊</b><span><strong>Listen</strong> to any text – 4 voices &amp; speeds in ⚙️</span></div>
+          <div><b>✔</b><span><strong>Every question</strong> has a model answer with translation</span></div>
+        </div>
+      </details>
 
       <h2 className="sec-title">More Sections</h2>
       <div className="unit-grid small">

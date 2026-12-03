@@ -169,7 +169,7 @@ function NavLinks({ route }) {
       {link('/', '🏠 Home')}
       <div className="nav-h">📚 Ministry Book</div>
       {UNITS.map((u) => <NavUnit key={u.id} u={u} route={route} done={done} />)}
-      {link('/story', '📖 The Lost World (Story)', 'story-l')}
+      <a href={STORY_URL} target="_blank" rel="noreferrer" className="nl story-l">📖 The Lost World (Story) ↗</a>
       <a href="#/practice/trans" className={'nl story-l' + (route === '/practice/trans' ? ' cur' : '')}>🔁 Translation (Exam Practice)</a>
       <div className="nav-h">🔁 Revision</div>
       {link('/grammar', '📘 All Grammar Rules')}
@@ -257,7 +257,7 @@ function Home() {
         <a className="unit-card plain" href="#/vocab"><h3>🔤 Word Bank</h3><p>All the course words with meanings, pronunciation and flashcards</p></a>
         <a className="unit-card plain" href="#/tips"><h3>🎯 Exam Tips</h3><p>How to answer JRE, T/F/NG and writing questions</p></a>
         <a className="unit-card plain" href="#/moasser/1.1"><h3>📗 Al-Moasser</h3><p>2,320 questions with answers, lesson by lesson</p></a>
-        <a className="unit-card plain" href="#/story"><h3>📖 The Lost World</h3><p>The set story</p></a>
+        <a className="unit-card plain" href={STORY_URL} target="_blank" rel="noreferrer"><h3>📖 The Lost World</h3><p>The set story</p></a>
       </div>
     </div>
   )
@@ -577,6 +577,7 @@ function TipsPage() {
 }
 
 function StoryPage() {
+  useEffect(() => { window.location.replace(STORY_URL) }, [])
   return (
     <div className="lesson">
       <h1 className="page-title">📖 The Lost World – Sir Arthur Conan Doyle</h1>

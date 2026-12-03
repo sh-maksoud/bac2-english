@@ -309,7 +309,7 @@ export function ExamPracticePage({ tab }) {
         <ol className="qa-list">{TRANSLATION.filter(inU).map((x, i) => <TransTask key={unit + '-' + i} t={x} n={i + 1} />)}</ol></>}
       {cur === 'reph' && <><p className="note" dir="ltr">Rewrite each sentence using the word(s) in brackets. Your answer is checked automatically against the accepted answers.</p>
         <ol className="qa-list">{REPHRASE.filter(inU).map((r, i) => <RephraseTask key={unit + '-' + i} r={r} n={i + 1} />)}</ol></>}
-      {cur === 'story' && <><p className="note" dir="ltr">Critical-thinking questions – always give your opinion AND a reason from the story. <a href="#/story">Study the story →</a></p>
+      {cur === 'story' && <><p className="note" dir="ltr">Critical-thinking questions – always give your opinion AND a reason from the story. <a href="https://lost-world-red.vercel.app/" target="_blank" rel="noreferrer">Study the story →</a></p>
         <ol className="qa-list">{STORY.map((s, i) => <StoryTask key={i} s={s} n={i + 1} />)}</ol></>}
       {cur === 'essay' && ESSAYS.filter(inU).map((e) => <EssayTask key={e.t} e={e} />)}
     </div>

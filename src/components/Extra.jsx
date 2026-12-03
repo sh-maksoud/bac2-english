@@ -244,7 +244,7 @@ const EXAM = [
   { n: '4', t: 'The Set Story (The Lost World)', m: 3, q: 'Three critical-thinking questions on the story; you must justify your answers.',
     ar: 'ثلاثة أسئلة تفكير نقدي على القصة المقررة، ويجب تبرير الإجابة.',
     need: 'Know the events and characters, and support every opinion with a reason from the story.', needAr: 'اعرف الأحداث والشخصيات، وادعم كل رأي بسبب من القصة.',
-    cover: 'yes', links: [['#/practice/story', 'Critical-thinking questions with model answers'], ['#/story', 'The Lost World study site']], note: '', noteAr: '' },
+    cover: 'yes', links: [['#/practice/story', 'Critical-thinking questions with model answers'], ['https://lost-world-red.vercel.app/', 'The Lost World study site ↗']], note: '', noteAr: '' },
   { n: '5', t: 'Writing', m: 8, q: 'A: rephrase 3 sentences using the words in brackets (3 marks). B: an essay of up to 180 words (5 marks).',
     ar: 'أ: إعادة صياغة 3 جمل باستخدام الكلمات بين القوسين (3 درجات). ب: موضوع تعبير حتى 180 كلمة (5 درجات).',
     need: 'Master the structures that are often rephrased (conditionals, inversion, passive, concession, reported speech) and plan your essay.', needAr: 'أتقن التراكيب التي تأتي في إعادة الصياغة (الشرطية، القلب، المبني للمجهول، الاستدراك، الكلام المنقول)، وخطط لموضوعك.',
@@ -275,7 +275,7 @@ export function ExamGuidePage() {
           {ar && <p className="ar-line">{s.ar}</p>}
           <p dir="ltr"><b>For full marks:</b> {s.need}</p>
           {ar && <p className="ar-line">{s.needAr}</p>}
-          <div className="exam-links" dir="ltr"><b>On this site:</b> {s.links.map(([h, l]) => <a key={h} href={h}>{l}</a>)}</div>
+          <div className="exam-links" dir="ltr"><b>On this site:</b> {s.links.map(([h, l]) => <a key={h} href={h} {...(h.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}>{l}</a>)}</div>
           {s.note && <p className="note" dir="ltr">⚠️ {s.note}</p>}
           {s.note && ar && <p className="ar-line">{s.noteAr}</p>}
           {s.n === '5' && (

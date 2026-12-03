@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Tap, SpeakBtn } from './Tap.jsx'
-import { go, useArMode } from '../lib.js'
+import { Tap, SpeakBtn, SaveWord } from './Tap.jsx'
+import { go, useArMode, recordAnswer } from '../lib.js'
 import { GRAMMAR } from '../data/grammar.js'
 
 const TAG_AR = {
@@ -15,8 +15,8 @@ function ArToggle({ ar }) {
   const show = local == null ? g : local
   return (
     <>
-      {!g && <button className="mini" onClick={() => setLocal(!show)}>{show ? 'إخفاء الترجمة' : 'الترجمة'}</button>}
-      {show && <div className="ar-line">{ar}</div>}
+      {!g && <button className="mini" onClick={() => setLocal(!show)}>{show ? 'Hide translation' : 'Translate'}</button>}
+      {show && <div className={'ar-line' + (local ? ' forced' : '')}>{ar}</div>}
     </>
   )
 }
@@ -25,14 +25,14 @@ function ArAnswer({ ar }) {
   const g = useArMode()
   const [local, setLocal] = useState(false)
   if (!ar) return null
-  if (g || local) return <div className="a-ar">{ar}</div>
-  return <button className="mini" onClick={() => setLocal(true)}>ترجمة الإجابة</button>
+  if (g || local) return <div className={'a-ar' + (local ? ' forced' : '')}>{ar}</div>
+  return <button className="mini" onClick={() => setLocal(true)}>Translate answer</button>
 }
 
 const isEnglish = (t) => typeof t === 'string' && /[A-Za-z]{3}/.test(t) && !/[\u0600-\u06FF]/.test(t)
 function Note({ text }) {
   if (!text) return null
-  return isEnglish(text) ? <div className="note"><Tap text={text} /></div> : <p className="note">{text}</p>
+  return isEnglish(text) ? <div className="note"><Tap text={text} /></div> : <p className="note ar-note">{text}</p>
 }
 
 function Section({ title, titleAr, children, tools, kind = '' }) {
@@ -54,40 +54,40 @@ function Section({ title, titleAr, children, tools, kind = '' }) {
 
 /* ---------- reading text ---------- */
 function TextBlock({ b }) {
-  const [allAr, setAllAr] = useState(false)
+  const g = useArMode()
+  const [local, setLocal] = useState(null)
+  const allAr = local == null ? g : local
   const whole = b.paras.map((p) => p.en).join(' ')
   return (
     <Section
       title={b.title}
       titleAr={b.titleAr}
-      kind="reading"
+      kind={b.script ? 'listening' : 'reading'}
       tools={
         <div className="tools">
-          <SpeakBtn text={whole} id={'txt:' + b.title} label="استمع للنص" />
-          <button className="mini" onClick={() => setAllAr(!allAr)}>{allAr ? 'إخفاء الترجمة' : 'ترجمة النص كله'}</button>
+          <SpeakBtn text={whole} id={'txt:' + b.title} label="Listen" />
+          <button className="mini" onClick={() => setLocal(!allAr)}>{allAr ? 'Hide translation' : 'Translate the text'}</button>
         </div>
       }
     >
       <Note text={b.note} />
+      {b.audio && <div className="rec"><b>🎧 Original recording</b><audio controls preload="none" src={b.audio} /></div>}
       {b.paras.map((p, i) => <Para key={i} p={p} n={b.numbered === false ? null : i + 1} forceAr={allAr} />)}
     </Section>
   )
 }
 
 function Para({ p, n, forceAr }) {
-  const g = useArMode()
-  const [ar, setAr] = useState(null)
-  const show = forceAr || (ar == null ? g : ar)
+  const show = forceAr
   return (
     <div className="para">
       <div className="para-side">
         {n && <span className="pnum">{p.label || n}</span>}
         <SpeakBtn text={p.en} />
-        <button className={'mini' + (show ? ' active' : '')} onClick={() => setAr(!show)}>ع</button>
       </div>
       <div className="para-body">
         <Tap text={p.en} as="p" />
-        {show && <p className="ar-para">{p.ar}</p>}
+        {show && <p className="ar-para forced">{p.ar}</p>}
       </div>
     </div>
   )
@@ -95,7 +95,7 @@ function Para({ p, n, forceAr }) {
 
 /* ---------- questions with answers ---------- */
 const stripNum = (t) => { const x = String(t).replace(/^\d+\.\s*/, ''); return x.trim() ? x : t }
-function QAItem({ it, idx, showAll }) {
+function QAItem({ it, idx, showAll, pid }) {
   const [open, setOpen] = useState(false)
   const [pick, setPick] = useState(null)
   const visible = open || showAll || pick != null
@@ -104,8 +104,8 @@ function QAItem({ it, idx, showAll }) {
       <div className="qa-q">
         <span className="qn">{it.n || idx + 1}</span>
         <div className="qa-main">
-          {it.tag && <span className={'tag t-' + it.tag}>{it.tag} · {TAG_AR[it.tag] || ''}</span>}
-          <Tap text={stripNum(it.q)} as="div" className="q-text" />
+          {it.tag && <span className={'tag t-' + it.tag}>{it.tag}<span className="tag-ar"> · {TAG_AR[it.tag] || ''}</span></span>}
+          <div className="q-row"><Tap text={stripNum(it.q)} as="div" className="q-text" /><SpeakBtn text={stripNum(it.q)} /></div>
           <ArToggle ar={it.qAr} />
           {it.opts && (
             <ol className="opts" type="a" dir="ltr">
@@ -116,7 +116,7 @@ function QAItem({ it, idx, showAll }) {
                   else if (k === pick) cls += ' wrong'
                 }
                 return (
-                  <li key={k} className={cls} onClick={() => setPick(k)}>
+                  <li key={k} className={cls} onClick={() => { if (pick == null && it.ans != null && pid) recordAnswer(pid + ':' + idx, k === it.ans); setPick(k) }}>
                     <span className="opt-l">{'abcd'[k]}</span> <Tap text={o} />
                   </li>
                 )
@@ -127,19 +127,19 @@ function QAItem({ it, idx, showAll }) {
       </div>
       {(it.a || it.aAr) && (
         <div className="qa-a">
-          {!it.opts && (
+          {(!it.opts || it.ans == null) && (
             <button className={'reveal' + (visible ? ' on' : '')} onClick={() => setOpen(!open)}>
-              {visible ? 'إخفاء الإجابة' : 'إظهار الإجابة'}
+              {visible ? 'Hide answer' : 'Show answer'}
             </button>
           )}
           {visible && (
             <div className="answer">
-              {it.opts && pick != null && (
+              {it.opts && it.ans != null && pick != null && (
                 <div className={pick === it.ans ? 'verdict ok' : 'verdict no'}>
-                  {pick === it.ans ? '✔ إجابة صحيحة' : '✘ الإجابة الصحيحة: (' + 'abcd'[it.ans] + ')'}
+                  {pick === it.ans ? '✔ Correct!' : '✘ The correct answer is (' + 'abcd'[it.ans] + ')'}
                 </div>
               )}
-              {it.a && <Tap text={it.a} as="div" className="a-en" />}
+              {it.a && <div className="q-row"><Tap text={it.a} as="div" className="a-en" /><SpeakBtn text={it.a} /></div>}
               <ArAnswer ar={it.aAr} />
             </div>
           )}
@@ -150,25 +150,25 @@ function QAItem({ it, idx, showAll }) {
   )
 }
 
-function QABlock({ b }) {
+function QABlock({ b, pid }) {
   const [all, setAll] = useState(false)
   return (
     <Section
       title={b.title}
       titleAr={b.titleAr}
-      tools={b.items.some((x) => x.a || x.aAr) ? <button className="mini" onClick={() => setAll(!all)}>{all ? 'إخفاء كل الإجابات' : 'إظهار كل الإجابات'}</button> : null}
+      tools={b.items.some((x) => x.a || x.aAr) ? <button className="mini" onClick={() => setAll(!all)}>{all ? 'Hide all answers' : 'Show all answers'}</button> : null}
     >
       <Note text={b.note} />
       {b.example && <div className="example"><Tap text={b.example} /></div>}
       <ol className="qa-list">
-        {b.items.map((it, i) => <QAItem key={i} it={it} idx={i} showAll={all} />)}
+        {b.items.map((it, i) => <QAItem key={i} it={it} idx={i} showAll={all} pid={pid} />)}
       </ol>
     </Section>
   )
 }
 
 /* ---------- True / False / Not Given ---------- */
-function TFItem({ it, i, showAll }) {
+function TFItem({ it, i, showAll, pid }) {
   const [pick, setPick] = useState(null)
   const choices = it.choices || ['T', 'F', 'NG']
   const visible = pick != null || showAll
@@ -177,7 +177,7 @@ function TFItem({ it, i, showAll }) {
       <div className="tf-s">
         <span className="qn">{i + 1}</span>
         <div className="qa-main">
-          <Tap text={it.s} as="div" className="q-text" />
+          <div className="q-row"><Tap text={it.s} as="div" className="q-text" /><SpeakBtn text={it.s} /></div>
           <ArToggle ar={it.sAr} />
         </div>
       </div>
@@ -186,14 +186,14 @@ function TFItem({ it, i, showAll }) {
           <button
             key={c}
             className={'tfb' + (visible && c === it.a ? ' right' : '') + (pick === c && c !== it.a ? ' wrong' : '')}
-            onClick={() => setPick(c)}
+            onClick={() => { if (pick == null && pid) recordAnswer(pid + ':' + i, c === it.a); setPick(c) }}
           >{c}</button>
         ))}
       </div>
       {visible && (
         <div className="answer">
           <div className={'verdict ' + (pick == null || pick === it.a ? 'ok' : 'no')}>
-            الإجابة: <b>{it.a === 'T' ? 'True (صح)' : it.a === 'F' ? 'False (خطأ)' : 'Not Given (غير مذكور)'}</b>
+            Answer: <b>{it.a === 'T' ? 'True' : it.a === 'F' ? 'False' : 'Not Given'}</b>
           </div>
           {it.j && <Tap text={it.j} as="div" className="a-en" />}
           <ArAnswer ar={it.jAr} />
@@ -203,13 +203,13 @@ function TFItem({ it, i, showAll }) {
   )
 }
 
-function TFBlock({ b }) {
+function TFBlock({ b, pid }) {
   const [all, setAll] = useState(false)
   return (
-    <Section title={b.title || 'True (T), False (F) or Not Given (NG)'} titleAr={b.titleAr || 'صح أم خطأ أم غير مذكور؟ مع التبرير'} tools={<button className="mini" onClick={() => setAll(!all)}>{all ? 'إخفاء الإجابات' : 'إظهار الإجابات'}</button>}>
+    <Section title={b.title || 'True (T), False (F) or Not Given (NG)'} titleAr={b.titleAr || 'صح أم خطأ أم غير مذكور؟ مع التبرير'} tools={<button className="mini" onClick={() => setAll(!all)}>{all ? 'Hide all answers' : 'Show all answers'}</button>}>
       <Note text={b.note} />
       <ol className="qa-list">
-        {b.items.map((it, i) => <TFItem key={i} it={it} i={i} showAll={all} />)}
+        {b.items.map((it, i) => <TFItem key={i} it={it} i={i} showAll={all} pid={pid} />)}
       </ol>
     </Section>
   )
@@ -229,8 +229,8 @@ function VocabBlock({ b }) {
       kind="vocab"
       tools={
         <div className="tools">
-          <button className={'mini' + (mode === 'table' ? ' active' : '')} onClick={() => setMode('table')}>جدول</button>
-          <button className={'mini' + (mode === 'cards' ? ' active' : '')} onClick={() => { setMode('cards'); setFlip(false) }}>بطاقات</button>
+          <button className={'mini' + (mode === 'table' ? ' active' : '')} onClick={() => setMode('table')}>Table</button>
+          <button className={'mini' + (mode === 'cards' ? ' active' : '')} onClick={() => { setMode('cards'); setFlip(false) }}>Flashcards</button>
         </div>
       }
     >
@@ -238,7 +238,7 @@ function VocabBlock({ b }) {
         <div className="vtable">
           {items.map((v, i) => (
             <div className="vrow" key={i}>
-              <div className="vw" dir="ltr"><SpeakBtn text={v.w} /> <b><Tap text={v.w} /></b>{v.pos && <i> ({v.pos})</i>}</div>
+              <div className="vw" dir="ltr"><SpeakBtn text={v.w} /> <SaveWord w={v.w} ar={v.ar} small /> <b><Tap text={v.w} /></b>{v.pos && <i> ({v.pos})</i>}</div>
               <div className="var">{v.ar}</div>
               {v.m && <Tap text={v.m} as="div" className="vm" />}
               {v.ex && <div className="vex"><Tap text={v.ex} /></div>}
@@ -249,7 +249,7 @@ function VocabBlock({ b }) {
         <div className="cards">
           <div className={'flash' + (flip ? ' flipped' : '')} onClick={() => setFlip(!flip)}>
             {!flip ? (
-              <div className="flash-front" dir="ltr">{cur.w}<small>اضغط لرؤية المعنى</small></div>
+              <div className="flash-front" dir="ltr">{cur.w}<small>Tap to see the meaning</small></div>
             ) : (
               <div className="flash-back">
                 <div className="var big">{cur.ar}</div>
@@ -258,14 +258,14 @@ function VocabBlock({ b }) {
             )}
           </div>
           <div className="cards-nav">
-            <button className="mini" onClick={() => { setCard((card - 1 + items.length) % items.length); setFlip(false) }}>السابق</button>
+            <button className="mini" onClick={() => { setCard((card - 1 + items.length) % items.length); setFlip(false) }}>Previous</button>
             <span>{(card % items.length) + 1} / {items.length}</span>
             <SpeakBtn text={cur.w} />
-            <button className="mini" onClick={() => { setCard((card + 1) % items.length); setFlip(false) }}>التالي</button>
+            <button className="mini" onClick={() => { setCard((card + 1) % items.length); setFlip(false) }}>Next</button>
           </div>
         </div>
       )}
-      {b.key && <div className="key"><b>حل تمرين التوصيل (Matching):</b> <span dir="ltr">{b.key}</span></div>}
+      {b.key && <div className="key"><b>Matching answers:</b> <span dir="ltr">{b.key}</span></div>}
     </Section>
   )
 }
@@ -273,7 +273,7 @@ function VocabBlock({ b }) {
 /* ---------- tips / tricks ---------- */
 function TipBlock({ b }) {
   return (
-    <Section kind="tip" titleAr={b.titleAr || '💡 تريكات وملاحظات مهمة'} title={b.title}>
+    <Section kind="tip" titleAr={b.titleAr || 'تريكات وملاحظات مهمة'} title={b.title || '💡 Tips & Tricks'}>
       <ul className="tips">
         {b.items.map((t, i) => <li key={i}>{typeof t === 'string' ? t : <><Tap text={t.en} /> — <span>{t.ar}</span></>}</li>)}
       </ul>
@@ -296,15 +296,15 @@ function WritingBlock({ b }) {
         </ol>
       )}
       <div className="tools">
-        <button className={'reveal' + (show ? ' on' : '')} onClick={() => setShow(!show)}>{show ? 'إخفاء النموذج' : 'نموذج الإجابة'}</button>
-        {show && b.modelAr && <button className="mini" onClick={() => setAr(!ar)}>{ar ? 'إخفاء الترجمة' : 'ترجمة النموذج'}</button>}
-        {show && <SpeakBtn text={b.model.replace(/\n/g, ' ')} id={'model:' + b.task} label="استمع" />}
+        <button className={'reveal' + (show ? ' on' : '')} onClick={() => setShow(!show)}>{show ? 'Hide model answer' : 'Model answer'}</button>
+        {show && b.modelAr && <button className="mini" onClick={() => setAr(!ar)}>{ar ? 'Hide translation' : 'Translate'}</button>}
+        {show && <SpeakBtn text={b.model.replace(/\n/g, ' ')} id={'model:' + b.task} label="Listen" />}
       </div>
       {show && (
         <div className="model">
           {b.model.split('\n').map((l, i) => <Tap key={i} text={l} as="p" />)}
           {b.words && <div className="wc">≈ {b.model.split(/\s+/).filter(Boolean).length} words</div>}
-          {ar && b.modelAr && <div className="ar-para">{b.modelAr.split('\n').map((l, i) => <p key={i}>{l}</p>)}</div>}
+          {ar && b.modelAr && <div className={'ar-para' + (arL ? ' forced' : '')}>{b.modelAr.split('\n').map((l, i) => <p key={i}>{l}</p>)}</div>}
         </div>
       )}
     </Section>
@@ -312,29 +312,18 @@ function WritingBlock({ b }) {
 }
 
 /* ---------- listening (scripts pending) ---------- */
-function ListeningBlock({ b }) {
+function ListeningBlock({ b, pid }) {
+  const [all, setAll] = useState(false)
   return (
-    <Section title={b.title} titleAr="🎧 الاستماع" kind="listening">
-      <p className="note">{b.note || 'أسئلة الاستماع معروضة هنا بترجمتها. نص التسجيل وإجاباته هيتضافوا مع ملف نصوص الاستماع.'}</p>
+    <Section title={b.title} titleAr="الاستماع" kind="listening"
+      tools={<button className="mini" onClick={() => setAll(!all)}>{all ? 'Hide all answers' : 'Show all answers'}</button>}>
+      {b.note && <p className="note ar-note">{b.note}</p>}
       {b.groups.map((g, gi) => (
         <div key={gi} className="lgroup">
           <Tap text={g.title} as="h4" />
           {g.titleAr && <div className="block-sub">{g.titleAr}</div>}
           <ol className="qa-list">
-            {g.items.map((it, i) => (
-              <li className="qa" key={i}>
-                <div className="qa-q">
-                  <span className="qn">{i + 1}</span>
-                  <div className="qa-main">
-                    {it.tag && <span className={'tag t-' + it.tag}>{it.tag} · {TAG_AR[it.tag] || ''}</span>}
-                    <Tap text={it.q} as="div" className="q-text" />
-                    {it.opts && <ol className="opts" type="a" dir="ltr">{it.opts.map((o, k) => <li key={k} className="opt"><span className="opt-l">{'abcd'[k]}</span> <Tap text={o} /></li>)}</ol>}
-                    <ArToggle ar={it.qAr} />
-                    {it.a && <div className="answer"><Tap text={it.a} as="div" className="a-en" /><ArAnswer ar={it.aAr} /></div>}
-                  </div>
-                </div>
-              </li>
-            ))}
+            {g.items.map((it, i) => <QAItem key={i} it={it} idx={i} showAll={all} pid={pid && pid + ':' + gi} />)}
           </ol>
         </div>
       ))}
@@ -373,9 +362,9 @@ function GrammarLink({ b }) {
   const g = GRAMMAR.find((x) => x.id === b.ref)
   if (!g) return null
   return (
-    <Section kind="glink" titleAr="📘 قاعدة الدرس" title={g.title}>
+    <Section kind="glink" title={'📘 Grammar: ' + g.title} titleAr="قاعدة الدرس">
       <p className="ar-line">{g.summary}</p>
-      <button className="reveal" onClick={() => go('/grammar/' + g.id)}>اشرح القاعدة بالتفصيل ←</button>
+      <button className="reveal" onClick={() => go('/grammar/' + g.id)}>Study the rule in detail →</button>
     </Section>
   )
 }
@@ -390,21 +379,39 @@ function ListBlock({ b }) {
   )
 }
 
-export function Blocks({ blocks }) {
-  return blocks.map((b, i) => {
+export function blockLabel(b) {
+  if (b.title) return b.title.replace(/^🎧\s*/, '🎧 ')
+  return ({ intro: 'Introduction', vocab: 'Vocabulary', tfng: 'True / False', tip: 'Tips', grammar: 'Grammar rule', writing: 'Writing', listening: 'Listening', table: 'Table', list: 'List' })[b.type] || b.type
+}
+export function Blocks({ blocks, lid }) {
+  return blocks.map((b, i) => <div key={i} id={'b-' + i} className="anchor">{renderBlock(b, i, lid ? 'L:' + lid + ':' + i : null)}</div>)
+}
+function renderBlock(b, i, pid) {
+  {
     switch (b.type) {
       case 'intro': return <IntroBlock key={i} b={b} />
       case 'text': return <TextBlock key={i} b={b} />
-      case 'qa': return <QABlock key={i} b={b} />
-      case 'tfng': return <TFBlock key={i} b={b} />
+      case 'qa': return <QABlock key={i} b={b} pid={pid} />
+      case 'tfng': return <TFBlock key={i} b={b} pid={pid} />
       case 'vocab': return <VocabBlock key={i} b={b} />
       case 'tip': return <TipBlock key={i} b={b} />
       case 'writing': return <WritingBlock key={i} b={b} />
-      case 'listening': return <ListeningBlock key={i} b={b} />
+      case 'listening': return <ListeningBlock key={i} b={b} pid={pid} />
       case 'table': return <TableBlock key={i} b={b} />
       case 'grammar': return <GrammarLink key={i} b={b} />
       case 'list': return <ListBlock key={i} b={b} />
       default: return null
     }
+  }
+}
+
+/* number of auto-marked questions in a lesson (MCQ with a key + True/False) */
+export function gradable(lesson) {
+  let n = 0
+  lesson.blocks.forEach((b) => {
+    if (b.type === 'qa') n += b.items.filter((it) => it.opts && it.ans != null).length
+    if (b.type === 'tfng') n += b.items.length
+    if (b.type === 'listening') b.groups.forEach((g) => { n += g.items.filter((it) => it.opts && it.ans != null).length })
   })
+  return n
 }

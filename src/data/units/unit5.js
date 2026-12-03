@@ -200,25 +200,25 @@ export const unit5 = {
           ],
         },
         {
-          type: 'listening', title: 'Listening – Expert Podcast on the Energy Transition: Powering a Sustainable Future (Dr. Layla Hussain & Marcus Green)', note: LISTEN_NOTE + ' إجابات تمرين الكلمات والعبارات الصحيحة مستنتجة من ملخص البودكاست الموجود في الكتاب.', groups: [
+          type: 'listening', title: 'Listening – Expert Podcast on the Energy Transition: Powering a Sustainable Future (Dr. Layla Hussain & Marcus Green)', note: LISTEN_NOTE, groups: [
             {
               title: 'Choose the correct answer from a, b, c, or d', items: [
-                { q: '1. According to Dr. Hussain, which renewable energy source is currently the fastest growing worldwide?', qAr: 'أي مصدر هو الأسرع نموًا عالميًا؟', opts: ['Hydroelectric energy', 'Wind energy', 'Solar energy', 'Geothermal energy'] },
-                { q: '2. The cost of solar panels has fallen by approximately how much in the last decade?', qAr: 'بكم انخفضت تكلفة الألواح الشمسية في آخر عقد؟', opts: ['30 %', '50 %', '70 %', '90 %'] },
-                { q: '3. The podcast focuses mainly on which aspect of the energy transition?', qAr: 'على أي جانب يركز البودكاست أساسًا؟', opts: ['The barriers to adoption', 'The success stories and potential', 'Government policy failures', 'The environmental impact of turbines'] },
-                { q: '4. Dr. Hussain stated that battery storage technology has become important because it', qAr: 'لماذا أصبحت البطاريات مهمة؟', opts: ['reduces the cost of wind turbines', 'solves the problem of intermittency', 'creates jobs in manufacturing', 'reduces carbon emissions directly'], a: 'b. solves the problem of intermittency', aAr: '(b) تحل مشكلة التقطع – الملخص يقول: advances in battery storage are rapidly solving this problem.' },
+                { q: '1. According to Dr. Hussain, which renewable energy source is currently the fastest growing worldwide?', qAr: 'أي مصدر هو الأسرع نموًا عالميًا؟', opts: ['Hydroelectric energy', 'Wind energy', 'Solar energy', 'Geothermal energy'], a: 'c. Solar energy', aAr: '(c) الطاقة الشمسية – "Solar, without question."' },
+                { q: '2. The cost of solar panels has fallen by approximately how much in the last decade?', qAr: 'بكم انخفضت تكلفة الألواح الشمسية في آخر عقد؟', opts: ['30 %', '50 %', '70 %', '90 %'], a: 'd. 90 %', aAr: '(d) حوالي 90% – "fallen by nearly ninety percent in the last decade".' },
+                { q: '3. The podcast focuses mainly on which aspect of the energy transition?', qAr: 'على أي جانب يركز البودكاست أساسًا؟', opts: ['The barriers to adoption', 'The success stories and potential', 'Government policy failures', 'The environmental impact of turbines'], a: 'b. The success stories and potential', aAr: '(b) قصص النجاح والإمكانات – "focusing mainly on the success stories and the potential".' },
+                { q: '4. Dr. Hussain stated that battery storage technology has become important because it', qAr: 'لماذا أصبحت البطاريات مهمة؟', opts: ['reduces the cost of wind turbines', 'solves the problem of intermittency', 'creates jobs in manufacturing', 'reduces carbon emissions directly'], a: 'b. solves the problem of intermittency', aAr: '(b) تحل مشكلة التقطع – "Advances in battery storage are rapidly solving the problem of intermittency."' },
               ],
             },
             {
               title: 'Listen again and identify the FOUR true statements.', items: [
-                { q: '1. Renewable energy is now cheaper than fossil fuels in many countries. / 2. All governments have committed to 100 % renewable energy by 2050. / 3. Wind and solar power together now provide a significant share of global electricity. / 4. The transition to renewables will create no new employment opportunities. / 5. Developing nations are increasingly leapfrogging fossil fuels for renewables. / 6. Battery technology remains a major obstacle to the energy transition. / 7. Green hydrogen is mentioned as a promising solution for heavy industry. / 8. Public investment alone is sufficient to drive the energy transition.', qAr: 'حدد العبارات الأربع الصحيحة.', a: 'The FOUR true statements: 1, 3, 5 and 7.', aAr: 'الصحيحة: 1 و3 و5 و7. الخاطئة: (2) ليست كل الحكومات – (4) التحول يخلق وظائف – (6) البطاريات "تحل المشكلة بسرعة" ولم تعد عائقًا – (8) يحتاج استثمار الحكومات والشركات معًا.' },
+                { q: '1. Renewable energy is now cheaper than fossil fuels in many countries. / 2. All governments have committed to 100 % renewable energy by 2050. / 3. Wind and solar power together now provide a significant share of global electricity. / 4. The transition to renewables will create no new employment opportunities. / 5. Developing nations are increasingly leapfrogging fossil fuels for renewables. / 6. Battery technology remains a major obstacle to the energy transition. / 7. Green hydrogen is mentioned as a promising solution for heavy industry. / 8. Public investment alone is sufficient to drive the energy transition.', qAr: 'حدد العبارات الأربع الصحيحة.', a: 'The FOUR true statements: 1, 3, 5 and 7.', aAr: 'الصحيحة: 1 و3 و5 و7. الخاطئة: (2) "not all governments have committed" – (4) التحول خلق آلاف الوظائف – (6) "Battery technology was a major obstacle, but not anymore" – (8) "Public investment alone is simply not enough".' },
               ],
             },
             {
               title: 'Listen again and answer the following questions.', items: [
-                { q: '1. Why is Dr. Hussain optimistic about the energy transition despite current challenges?', qAr: 'لماذا هي متفائلة رغم التحديات؟', a: 'Because renewable energy is now an economic choice, not just an environmental one, and advances in battery storage are rapidly solving the problem of intermittency.', aAr: 'لأن الطاقة المتجددة أصبحت اختيارًا اقتصاديًا لا بيئيًا فقط، وتطور تخزين البطاريات يحل مشكلة التقطع بسرعة.' },
-                { q: '2. What specific example does she give of a country that has successfully transitioned to high levels of renewable energy?', qAr: 'ما الدولة التي ضربتها مثالًا؟' },
-                { q: '3. What will the next part of the podcast discuss?', qAr: 'ماذا سيناقش الجزء التالي؟' },
+                { q: '1. Why is Dr. Hussain optimistic about the energy transition despite current challenges?', qAr: 'لماذا هي متفائلة رغم التحديات؟', a: 'Because the move away from fossil fuels “is no longer just an environmental choice; it is an economic one”. Renewables are now cheaper than fossil fuels in many countries, and with the right investment from governments and businesses, a fully renewable grid is achievable within our lifetime.', aAr: 'لأن الابتعاد عن الوقود الأحفوري "لم يعد مجرد اختيار بيئي بل اقتصادي"؛ فالمتجددة أصبحت أرخص في دول كثيرة، ومع الاستثمار المناسب من الحكومات والشركات يمكن تحقيق شبكة متجددة بالكامل خلال حياتنا.' },
+                { q: '2. What specific example does she give of a country that has successfully transitioned to high levels of renewable energy?', qAr: 'ما الدولة التي ضربتها مثالًا؟', a: 'Denmark, which now generates over sixty percent of its electricity from wind, and the transition has created thousands of new jobs.', aAr: 'الدنمارك، التي تولد أكثر من 60% من كهربائها من الرياح، وخلق التحول آلاف الوظائف الجديدة.' },
+                { q: '3. What will the next part of the podcast discuss?', qAr: 'ماذا سيناقش الجزء التالي؟', a: 'The policy framework for making a fully renewable energy grid possible.', aAr: 'الإطار السياسي (السياسات) اللازم لجعل شبكة الطاقة المتجددة بالكامل ممكنة.' },
               ],
             },
           ],
@@ -292,7 +292,7 @@ export const unit5 = {
           ],
         },
         {
-          type: 'listening', title: 'Listening – Greening Projects in Egypt (podcast)', note: LISTEN_NOTE + ' إجابات الاختيار من متعدد مستنتجة من جمل الإكمال والصح والخطأ في الكتاب نفسه.', groups: [
+          type: 'listening', title: 'Listening – Greening Projects in Egypt (podcast)', note: LISTEN_NOTE, groups: [
             {
               title: 'A. Choose the correct answer from a, b, c or d', items: [
                 { q: '1. What is the purpose of the Benban Solar Park?', qAr: 'ما هدف محطة بنبان؟', opts: ['To create jobs for local people', 'To produce clean electricity and reduce pollution', 'To attract tourists to the area', 'To replace all fossil fuel plants in Egypt'], a: 'b. To produce clean electricity and reduce pollution', aAr: '(b) إنتاج كهرباء نظيفة وتقليل التلوث.' },
@@ -304,19 +304,19 @@ export const unit5 = {
             },
             {
               title: 'Listen again and complete each sentence with the missing information.', items: [
-                { q: '1. The Benban Solar Park produces clean electricity using ……', qAr: 'تنتج بنبان الكهرباء باستخدام ……', a: 'solar energy (sunlight)', aAr: 'الطاقة الشمسية.' },
+                { q: '1. The Benban Solar Park produces clean electricity using ……', qAr: 'تنتج بنبان الكهرباء باستخدام ……', a: 'sunlight', aAr: 'ضوء الشمس.' },
                 { q: '2. The “Go Green Initiative” aims to raise …… among citizens about protecting natural resources.', qAr: 'تهدف المبادرة لرفع …… بين المواطنين.', a: 'awareness', aAr: 'الوعي.' },
-                { q: '3. The Green Cities Program includes projects in Cairo such as waste recycling, clean ……, and energy efficiency in buildings.', qAr: 'يشمل البرنامج التدوير و…… النظيف وكفاءة الطاقة.' },
+                { q: '3. The Green Cities Program includes projects in Cairo such as waste recycling, clean ……, and energy efficiency in buildings.', qAr: 'يشمل البرنامج التدوير و…… النظيف وكفاءة الطاقة.', a: 'transportation', aAr: 'المواصلات (النقل).' },
                 { q: '4. New laws and programs help manage …… waste safely.', qAr: 'تساعد القوانين على إدارة المخلفات …… بأمان.', a: 'electronic', aAr: 'الإلكترونية.' },
-                { q: '5. In Sharm El-Sheikh, hotels use …… energy.', qAr: 'في شرم الشيخ تستخدم الفنادق طاقة ……' },
-                { q: '6. Success depends not only on governments but also on …… who must change their daily habits.', qAr: 'النجاح يعتمد أيضًا على …… الذين يجب أن يغيروا عاداتهم.', a: 'individuals / citizens', aAr: 'الأفراد / المواطنين.' },
+                { q: '5. In Sharm El-Sheikh, hotels use …… energy.', qAr: 'في شرم الشيخ تستخدم الفنادق طاقة ……', a: 'solar', aAr: 'شمسية.' },
+                { q: '6. Success depends not only on governments but also on …… who must change their daily habits.', qAr: 'النجاح يعتمد أيضًا على …… الذين يجب أن يغيروا عاداتهم.', a: 'individuals', aAr: 'الأفراد.' },
               ],
             },
             {
               title: 'Listen again. Write True (T) or False (F) and correct the false ones.', items: [
                 { q: '1. The Benban Solar Park uses fossil fuels.', qAr: 'محطة بنبان تستخدم الوقود الأحفوري.', a: 'F – It uses solar energy (sunlight) to produce clean electricity.', aAr: 'خطأ – تستخدم الطاقة الشمسية.' },
-                { q: '2. The “Go Green Initiative” is led by the Ministry of Environment.', qAr: 'المبادرة تقودها وزارة البيئة.', a: 'T – (the podcast is based on Ministry of Environment briefings on the national “Go Green” initiative).', aAr: 'صح – (البودكاست مبني على بيانات وزارة البيئة عن المبادرة؛ التأكيد الحرفي مع نص التسجيل).' },
-                { q: '3. Recycling projects are not supported by the government.', qAr: 'مشروعات التدوير غير مدعومة حكوميًا.', a: 'F – The government supports recycling through programs and new laws.', aAr: 'خطأ – الحكومة تدعمها بالبرامج والقوانين.' },
+                { q: '2. The “Go Green Initiative” is led by the Ministry of Environment.', qAr: 'المبادرة تقودها وزارة البيئة.', a: 'T – “the Go Green Initiative, launched by the Ministry of Environment”.', aAr: 'صح – أطلقتها وزارة البيئة.' },
+                { q: '3. Recycling projects are not supported by the government.', qAr: 'مشروعات التدوير غير مدعومة حكوميًا.', a: 'F – The government and international organizations are supporting recycling projects, especially electronic waste.', aAr: 'خطأ – الحكومة تدعمها بالبرامج والقوانين.' },
                 { q: '4. Individuals do not have a role in protecting the environment.', qAr: 'الأفراد ليس لهم دور.', a: 'F – Success depends on individuals changing their daily habits too.', aAr: 'خطأ – النجاح يعتمد على تغيير الأفراد لعاداتهم.' },
               ],
             },

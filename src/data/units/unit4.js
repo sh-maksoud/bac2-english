@@ -282,7 +282,7 @@ export const unit4 = {
           ],
         },
         {
-          type: 'listening', title: 'Listening – Digital Consumption', note: LISTEN_NOTE + ' أغلب الإجابات هنا مستنتجة من جدول المناظرة وعبارات الكتاب نفسه (By 17, teenagers have spent more time on social media than in school / Apps use infinite scroll and autoplay / Notifications damage concentration).', groups: [
+          type: 'listening', title: 'Listening – Digital Consumption', note: LISTEN_NOTE, groups: [
             {
               title: 'A. Choose the correct answer from a, b, c, or d', items: [
                 { q: '1. According to the recording, what happens to the data apps collect about you?', qAr: 'ماذا يحدث للبيانات التي تجمعها التطبيقات؟', opts: ['It is deleted after 24 hours.', 'It is sold to advertising companies.', 'It is shared with other users.', 'It is kept private.'], a: 'b. It is sold to advertising companies.', aAr: '(b) تُباع لشركات الإعلانات – "إذا لم تكن تدفع ثمن المنتج، فأنت المنتج".' },
@@ -293,12 +293,12 @@ export const unit4 = {
             },
             {
               title: 'Listen again and complete the following sentences.', items: [
-                { q: '1. Every minute you spend ……, the app is collecting data about you.', qAr: 'كل دقيقة تقضيها ……، التطبيق يجمع بيانات عنك.' },
+                { q: '1. Every minute you spend ……, the app is collecting data about you.', qAr: 'كل دقيقة تقضيها ……، التطبيق يجمع بيانات عنك.', a: 'scrolling', aAr: 'في التمرير (السكرول).' },
                 { q: '2. Features like infinite scroll and …… were not created by accident.', qAr: 'خصائص مثل التمرير اللانهائي و…… لم تُصنع صدفة.', a: 'autoplay', aAr: 'التشغيل التلقائي.' },
                 { q: '3. By the age of ……, the average teenager has spent more time on social media than in school.', qAr: 'بحلول سن ……، يكون المراهق قد قضى وقتًا على السوشيال ميديا أكثر من المدرسة.', a: '17', aAr: '17 سنة.' },
                 { q: '4. Simply receiving a …… — even if you do not open it — can make it harder to focus.', qAr: 'مجرد استقبال …… حتى لو لم تفتحه يصعّب التركيز.', a: 'notification', aAr: 'إشعار.' },
-                { q: '5. Students who keep their phones …… while studying perform less well.', qAr: 'الطلاب الذين يبقون هواتفهم …… أثناء المذاكرة أداؤهم أقل.' },
-                { q: '6. The first step to being in control of your digital habits is knowing that your …… has value.', qAr: 'أول خطوة للتحكم في عاداتك الرقمية أن تعرف أن …… له قيمة.', a: 'attention', aAr: 'انتباهك (الكتاب يقتبس: your attention has a value).' },
+                { q: '5. Students who keep their phones …… while studying perform less well.', qAr: 'الطلاب الذين يبقون هواتفهم …… أثناء المذاكرة أداؤهم أقل.', a: 'nearby', aAr: 'قريبة منهم.' },
+                { q: '6. The first step to being in control of your digital habits is knowing that your …… has value.', qAr: 'أول خطوة للتحكم في عاداتك الرقمية أن تعرف أن …… له قيمة.', a: 'attention', aAr: 'انتباهك.' },
               ],
             },
             {
@@ -313,10 +313,10 @@ export const unit4 = {
           ],
         },
         {
-          type: 'tfng', note: 'الإجابات مدعومة بعبارات الكتاب (جدول المناظرة وأسئلة الاختيار). الاقتباس الحرفي من التسجيل هيتضاف مع النص.', items: [
-            tf('Social media apps sell user data to advertising companies.', 'تطبيقات التواصل تبيع بيانات المستخدمين لشركات الإعلانات.', 'T', 'The data apps collect is sold to advertising companies (“If you are not paying for the product, you are the product”).', 'البيانات تُباع لشركات الإعلانات.'),
+          type: 'tfng', note: 'التبرير من نص التسجيل.', items: [
+            tf('Social media apps sell user data to advertising companies.', 'تطبيقات التواصل تبيع بيانات المستخدمين لشركات الإعلانات.', 'T', '“This data is then sold to companies who want to show you advertisements.”', 'البيانات تُباع لشركات الإعلانات.'),
             tf('Infinite scroll was created by mistake by app designers.', 'التمرير اللانهائي صُنع بالخطأ.', 'F', 'Features like infinite scroll and autoplay “were not created by accident”.', 'هذه الخصائص لم تُصنع صدفة.'),
-            tf('By age 17, the average teenager has spent more time on social media than in school.', 'بحلول 17 سنة يكون المراهق قضى وقتًا على السوشيال ميديا أكثر من المدرسة.', 'T', '“By 17, teenagers have spent more time on social media than in school.”', 'مذكورة في الكتاب.'),
+            tf('By age 17, the average teenager has spent more time on social media than in school.', 'بحلول 17 سنة يكون المراهق قضى وقتًا على السوشيال ميديا أكثر من المدرسة.', 'T', '“By the age of 17, the average teenager has already spent more time on social media than in all their years of school.”', 'مذكورة في التسجيل.'),
             tf('Notifications only affect concentration if you open and read them.', 'الإشعارات تؤثر على التركيز فقط إذا فتحتها.', 'F', 'Simply receiving a notification, even if you do not open it, can make it harder to focus.', 'مجرد وصولها يؤثر.'),
             tf('The article says that social media apps should be banned for teenagers.', 'يقول إن التطبيقات يجب منعها عن المراهقين.', 'F', 'The main message is that apps have benefits but users should understand how they work.', 'الرسالة: لها فوائد لكن يجب فهم طريقة عملها.'),
           ],

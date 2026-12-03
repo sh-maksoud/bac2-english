@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useRoute, go, useStored, registerWords, useArMode, setArMode } from './lib.js'
+import { doneStore, progStore, visitStore, markVisit, resetProgress, useRoute, go, useStored, registerWords, useArMode, setArMode, voiceStore, rateStore, tapStore, VOICE_SLOTS, voiceFor, speak } from './lib.js'
 import { Logo } from './components/Logo.jsx'
 import { MoasserPage } from './components/Moasser.jsx'
+import { SummaryPage, MistakesPage, NotebookPage, ExamGuidePage } from './components/Extra.jsx'
+import { ExamPracticePage } from './components/ExamPractice.jsx'
 import { UNITS, REVIEWS, ALL_LESSONS } from './data/index.js'
 import { GRAMMAR } from './data/grammar.js'
 import { EXAM_TIPS } from './data/tips.js'
-import { Blocks } from './components/Blocks.jsx'
+import { Blocks, blockLabel, gradable } from './components/Blocks.jsx'
 import { Tap, WordPopup, SpeakBtn } from './components/Tap.jsx'
 
 /* register every vocabulary item into the tap-to-translate dictionary */
@@ -31,20 +33,27 @@ export default function App() {
   else if (parts[0] === 'tips') page = <TipsPage />
   else if (parts[0] === 'moasser') page = <MoasserPage id={parts[1]} />
   else if (parts[0] === 'story') page = <StoryPage />
+  else if (parts[0] === 'progress') page = <ProgressPage />
+  else if (parts[0] === 'summary') page = <SummaryPage unit={+parts[1] || 1} />
+  else if (parts[0] === 'mistakes') page = <MistakesPage />
+  else if (parts[0] === 'notebook') page = <NotebookPage />
+  else if (parts[0] === 'exam') page = <ExamGuidePage />
+  else if (parts[0] === 'practice') page = <ExamPracticePage tab={parts[1]} />
   else if (parts[0] === 'search') page = <SearchPage q={decodeURIComponent(parts[1] || '')} />
   else page = <Home />
 
   return (
     <div className="app">
       <header className="top">
-        <button className="burger" onClick={() => setMenu(!menu)} aria-label="القائمة">☰</button>
+        <button className="burger" onClick={() => setMenu(!menu)} aria-label="Menu">☰</button>
         <a className="brand" href="#/">
           <Logo size={40} />
-          <span><b>English</b><small>الثاني الثانوي – البكالوريا</small></span>
+          <span><b>English</b><small>2nd Year · Egyptian Baccalaureate</small></span>
         </a>
         <SearchBox />
         <ArSwitch />
-        <button className="icon" onClick={() => setDark(!dark)} title="الوضع الليلي">{dark ? '☀️' : '🌙'}</button>
+        <Settings />
+        <button className="icon" onClick={() => setDark(!dark)} title="Dark mode">{dark ? '☀️' : '🌙'}</button>
       </header>
       <div className="layout">
         <nav className={'side' + (menu ? ' open' : '')}>
@@ -54,7 +63,55 @@ export default function App() {
         <main className="main">{page}</main>
       </div>
       <WordPopup />
-      <footer className="foot">اضغط على أي كلمة إنجليزية لعرض معناها بالعربي ونطقها 🔊</footer>
+      <FloatNav />
+      <footer className="foot">Tap any English word to see its Arabic meaning and hear it 🔊</footer>
+    </div>
+  )
+}
+
+function Settings() {
+  const [open, setOpen] = useState(false)
+  const voice = voiceStore.use()
+  const rate = rateStore.use()
+  const tap = tapStore.use()
+  const [, force] = useState(0)
+  useEffect(() => {
+    if (!window.speechSynthesis) return
+    const on = () => force((x) => x + 1)
+    window.speechSynthesis.addEventListener('voiceschanged', on)
+    return () => window.speechSynthesis.removeEventListener('voiceschanged', on)
+  }, [])
+  const RATES = [{ v: 0.6, l: 'Slow' }, { v: 0.8, l: 'Normal' }, { v: 1, l: 'Fast' }, { v: 1.2, l: 'Very fast' }]
+  return (
+    <div className="settings">
+      <button className="icon" onClick={() => setOpen(!open)} title="Settings: voice, speed, word translation">⚙️</button>
+      {open && (
+        <div className="settings-panel" onClick={(e) => e.stopPropagation()}>
+          <div className="set-h">🔊 Voice</div>
+          <div className="set-row">
+            {VOICE_SLOTS.map((s, i) => {
+              const v = voiceFor(i)
+              return (
+                <button key={i} className={'set-chip' + (voice === i ? ' on' : '')} onClick={() => { voiceStore.set(i); speak('Hello! This is voice number ' + (i + 1) + '.', 'test' + i + Math.random()) }}>
+                  <b>Voice {i + 1}</b><small>{s.label}</small>{v && <small className="vname">{v.name}</small>}
+                </button>
+              )
+            })}
+          </div>
+          <div className="set-h">⏱ Speed</div>
+          <div className="set-row">
+            {RATES.map((r) => (
+              <button key={r.v} className={'set-chip small' + (rate === r.v ? ' on' : '')} onClick={() => { rateStore.set(r.v); speak('This is the ' + r.l.toLowerCase() + ' speed.', 'rate' + Math.random(), r.v) }}>{r.l}</button>
+            ))}
+          </div>
+          <div className="set-h">👆 Tap a word to translate</div>
+          <div className="set-row">
+            <button className={'set-chip small' + (tap ? ' on' : '')} onClick={() => tapStore.set(true)}>On</button>
+            <button className={'set-chip small' + (!tap ? ' on' : '')} onClick={() => tapStore.set(false)}>Off</button>
+          </div>
+          <button className="btn set-close" onClick={() => setOpen(false)}>Done</button>
+        </div>
+      )}
     </div>
   )
 }
@@ -63,22 +120,22 @@ function ArSwitch() {
   const on = useArMode()
   useEffect(() => { document.documentElement.dataset.ar = on ? 'on' : 'off' }, [on])
   return (
-    <button className={'ar-switch' + (on ? ' on' : '')} onClick={() => setArMode(!on)} title="إظهار / إخفاء كل الترجمة العربية">
+    <button className={'ar-switch' + (on ? ' on' : '')} onClick={() => setArMode(!on)} title="Show / hide all Arabic translation">
       <span className="knob" />
-      <span className="lbl">{on ? 'العربي: مُفعّل' : 'العربي: مُغلق'}</span>
+      <span className="lbl">{on ? 'Arabic: ON' : 'Arabic: OFF'}</span>
     </button>
   )
 }
 
 function NavLinks({ route }) {
-  const [done] = useStored('done', {})
+  const done = doneStore.use()
   const link = (to, label, cls = '') => (
     <a href={'#' + to} className={'nl ' + cls + (route === to ? ' cur' : '')}>{label}</a>
   )
   return (
     <>
-      {link('/', '🏠 الرئيسية')}
-      <div className="nav-h">الوحدات – كتاب الوزارة</div>
+      {link('/', '🏠 Home')}
+      <div className="nav-h">Units – Ministry Book</div>
       {UNITS.map((u) => (
         <div key={u.id} className="nav-unit">
           <a href={'#/unit/' + u.id} className={'nl unit-l' + (route === '/unit/' + u.id ? ' cur' : '')} style={{ '--uc': u.color }}>
@@ -91,17 +148,24 @@ function NavLinks({ route }) {
               </a>
             ))
           ) : null}
+          {(route.includes('/unit/' + u.id) || route.startsWith('/lesson/' + u.id + '.') || route === '/summary/' + u.id) && link('/summary/' + u.id, '📝 Unit ' + u.id + ' Summary & Tricks', 'sub')}
           {u.id === 2 && link('/review/A', '🧩 Consolidation Review A', 'rev')}
           {u.id === 4 && link('/review/B', '🧩 Consolidation Review B', 'rev')}
         </div>
       ))}
-      <div className="nav-h">مراجعة شاملة</div>
-      {link('/grammar', '📘 الجرامر بالتفصيل')}
-      {link('/vocab', '🔤 بنك الكلمات + بطاقات')}
-      {link('/tips', '🎯 تريكات الامتحان')}
-      <div className="nav-h">مصادر إضافية</div>
-      <a href="#/moasser/1.1" className={'nl' + (route.startsWith('/moasser') ? ' cur' : '')}>📗 كتاب المعاصر (أسئلة وإجابات)</a>
-      {link('/story', '📖 القصة: The Lost World')}
+      <div className="nav-h">Revision</div>
+      {link('/grammar', '📘 Grammar')}
+      {link('/vocab', '🔤 Word Bank & Flashcards')}
+      {link('/tips', '🎯 Exam Tips')}
+      <div className="nav-h">More Resources</div>
+      <a href="#/moasser/1.1" className={'nl' + (route.startsWith('/moasser') ? ' cur' : '')}>📗 Al-Moasser – Questions & Answers</a>
+      {link('/story', '📖 The Lost World (Story)')}
+      <div className="nav-h">Exam & My Study</div>
+      {link('/exam', '🏆 Exam Guide – Full Marks')}
+      <a href="#/practice" className={'nl' + (route.startsWith('/practice') ? ' cur' : '')}>📝 Exam Practice & Mock Exam</a>
+      {link('/progress', '📊 My Progress')}
+      {link('/mistakes', '🔁 Review My Mistakes')}
+      {link('/notebook', '⭐ My Notebook')}
     </>
   )
 }
@@ -110,14 +174,15 @@ function SearchBox() {
   const [q, setQ] = useState('')
   return (
     <form className="search" onSubmit={(e) => { e.preventDefault(); if (q.trim()) go('/search/' + encodeURIComponent(q.trim())) }}>
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث عن كلمة أو سؤال..." />
+      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search a word or a question…" />
+      <button type="submit" className="search-btn" aria-label="Search">🔍 Search</button>
     </form>
   )
 }
 
 /* ---------------- pages ---------------- */
 function Home() {
-  const [done] = useStored('done', {})
+  const done = doneStore.use()
   const total = ALL_LESSONS.length
   const n = ALL_LESSONS.filter((l) => done[l.id]).length
   return (
@@ -126,51 +191,56 @@ function Home() {
         <div>
           <div className="hero-logo"><Logo size={64} /></div>
           <h1>English<span>2nd Year · Egyptian Baccalaureate</span></h1>
-          <p>المنهج كامل بالشرح والترجمة، وكل سؤال بحله وترجمته، علشان تذاكر لوحدك من غير ما تحتاج مساعدة.</p>
+          <p>The complete course with explanations and translation, and every question with its answer — so you can study on your own.</p>
           <div className="hero-btns">
-            <a className="btn" href="#/unit/1">ابدأ من الوحدة الأولى</a>
-            <a className="btn ghost" href="#/grammar">الجرامر</a>
+            <a className="btn" href="#/unit/1">Start with Unit 1</a>
+            <a className="btn ghost" href="#/grammar">Grammar</a>
+            <a className="btn ghost" href="#/exam">🏆 Exam Guide</a>
+            <a className="btn ghost" href="#/practice/mock">📝 Mock Exam</a>
           </div>
         </div>
         <div className="progress-ring">
           <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" className="ring-bg" /><circle cx="60" cy="60" r="52" className="ring" style={{ strokeDasharray: 327, strokeDashoffset: 327 - (327 * n) / total }} /></svg>
-          <div><b>{n}/{total}</b><small>درس خلّصته</small></div>
+          <div><b>{n}/{total}</b><small>lessons done</small></div>
+          <a className="ring-link" href="#/progress">📊 My progress →</a>
+          <a className="ring-link" href="#/mistakes">🔁 My mistakes →</a>
+          <a className="ring-link" href="#/notebook">⭐ My notebook →</a>
         </div>
       </section>
 
       <div className="how">
-        <div><b>👆 اضغط على أي كلمة</b><span>تظهر ترجمتها ونطقها فورًا</span></div>
-        <div><b>العربي: مُفعّل / مُغلق</b><span>زر أعلى الصفحة لإظهار أو إخفاء كل الترجمة مرة واحدة، وزر ع جنب كل فقرة</span></div>
-        <div><b>🔊</b><span>استمع لأي فقرة أو كلمة (ضغطة للتشغيل وضغطة للإيقاف)</span></div>
-        <div><b>✔</b><span>كل سؤال بإجابته النموذجية وترجمتها</span></div>
+        <div><b>👆 Tap any word</b><span>See its Arabic meaning and hear it instantly.</span></div>
+        <div><b>Arabic: ON / OFF</b><span>Use the button at the top of the page to show or hide all translations at once, or the “Translate the text” button above any text.</span></div>
+        <div><b>🔊 Listen</b><span>Listen to any paragraph or word (tap once to play, tap again to stop). Choose from 4 voices and 4 speeds in ⚙️ Settings.</span></div>
+        <div><b>✔ Answers</b><span>Every question has a model answer with its translation.</span></div>
       </div>
 
-      <h2 className="sec-title">الوحدات</h2>
+      <h2 className="sec-title">Units</h2>
       <div className="unit-grid">
         {UNITS.map((u) => (
           <a key={u.id} href={'#/unit/' + u.id} className="unit-card" style={{ '--uc': u.color }}>
             <span className="concept">Concept {u.id}: {u.concept}</span>
             <h3>Unit {u.id}<br />{u.title}</h3>
             <p>{u.titleAr}</p>
-            <div className="ucount">{u.lessons.filter((l) => done[l.id]).length}/{u.lessons.length} دروس</div>
+            <div className="ucount">{u.lessons.filter((l) => done[l.id]).length}/{u.lessons.length} lessons</div>
           </a>
         ))}
         {REVIEWS.map((r) => (
           <a key={r.id} href={'#/review/' + r.id} className="unit-card rev-card">
-            <span className="concept">مراجعة تراكمية</span>
+            <span className="concept">Cumulative review</span>
             <h3>Consolidation Review {r.id}</h3>
             <p>{r.titleAr}</p>
           </a>
         ))}
       </div>
 
-      <h2 className="sec-title">أقسام إضافية</h2>
+      <h2 className="sec-title">More Sections</h2>
       <div className="unit-grid small">
-        <a className="unit-card plain" href="#/grammar"><h3>📘 Grammar</h3><p>{GRAMMAR.length} قاعدة بالشرح والأمثلة والتريكات وتدريبات محلولة</p></a>
-        <a className="unit-card plain" href="#/vocab"><h3>🔤 بنك الكلمات</h3><p>كل كلمات المنهج بمعانيها ونطقها وبطاقات للحفظ</p></a>
-        <a className="unit-card plain" href="#/tips"><h3>🎯 تريكات الامتحان</h3><p>إزاي تجاوب JRE و T/F/NG والكتابة</p></a>
-        <a className="unit-card plain" href="#/moasser/1.1"><h3>📗 كتاب المعاصر</h3><p>2,381 سؤال من المعاصر بإجاباتها، مقسّمة حسب الدرس</p></a>
-        <a className="unit-card plain" href="#/story"><h3>📖 The Lost World</h3><p>القصة المقررة</p></a>
+        <a className="unit-card plain" href="#/grammar"><h3>📘 Grammar</h3><p>{GRAMMAR.length} rules with explanations, examples, tips and solved exercises</p></a>
+        <a className="unit-card plain" href="#/vocab"><h3>🔤 Word Bank</h3><p>All the course words with meanings, pronunciation and flashcards</p></a>
+        <a className="unit-card plain" href="#/tips"><h3>🎯 Exam Tips</h3><p>How to answer JRE, T/F/NG and writing questions</p></a>
+        <a className="unit-card plain" href="#/moasser/1.1"><h3>📗 Al-Moasser</h3><p>2,381 questions with answers, lesson by lesson</p></a>
+        <a className="unit-card plain" href="#/story"><h3>📖 The Lost World</h3><p>The set story</p></a>
       </div>
     </div>
   )
@@ -178,8 +248,8 @@ function Home() {
 
 function UnitPage({ id }) {
   const u = UNITS.find((x) => x.id === id)
-  const [done] = useStored('done', {})
-  if (!u) return <p>غير موجود</p>
+  const done = doneStore.use()
+  if (!u) return <p>Not found</p>
   return (
     <div className="unit-page" style={{ '--uc': u.color }}>
       <div className="unit-hero">
@@ -187,8 +257,9 @@ function UnitPage({ id }) {
         <h1 dir="ltr"><Tap text={'Unit ' + u.id + ': ' + u.title} /></h1>
         <p className="ar-big">{u.titleAr}</p>
       </div>
+      <a className="sum-banner" href={'#/summary/' + u.id}>📝 <b>Unit {u.id} Summary</b><span>Main ideas · grammar in one line · top tricks · difficult points explained</span></a>
       <Blocks blocks={u.overview} />
-      <h2 className="sec-title">دروس الوحدة</h2>
+      <h2 className="sec-title">Lessons</h2>
       <div className="lesson-list">
         {u.lessons.map((l) => (
           <a key={l.id} href={'#/lesson/' + l.id} className="lesson-card">
@@ -205,11 +276,55 @@ function UnitPage({ id }) {
   )
 }
 
+function FloatNav() {
+  const [y, setY] = useState(0)
+  const route = useRoute()
+  useEffect(() => {
+    const on = () => setY(window.scrollY)
+    window.addEventListener('scroll', on, { passive: true }); on()
+    return () => window.removeEventListener('scroll', on)
+  }, [])
+  const atHome = !window.location.hash || window.location.hash === '#/' || window.location.hash === '#'
+  return (
+    <div className="fnav" dir="ltr">
+      {!atHome && <button className="fbtn" title="Back" aria-label="Back" onClick={() => { if (window.history.length > 1) window.history.back(); else go('/') }}>← Back</button>}
+      {y > 300 && <button className="fbtn" title="Top" aria-label="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>↑ Top</button>}
+    </div>
+  )
+}
+
+export function jumpTo(elId) {
+  const el = document.getElementById(elId)
+  if (!el) return
+  const y = el.getBoundingClientRect().top + window.scrollY - 128
+  window.scrollTo({ top: y, behavior: 'smooth' })
+}
+
+function LessonBar({ l }) {
+  return (
+    <div className="lbar" dir="ltr">
+      <select className="lsel" value={l.id} onChange={(e) => go('/lesson/' + e.target.value)} aria-label="Choose lesson">
+        {UNITS.map((u) => (
+          <optgroup key={u.id} label={'Unit ' + u.id + ': ' + u.title}>
+            {u.lessons.map((x) => <option key={x.id} value={x.id}>{x.id} – {x.title}</option>)}
+          </optgroup>
+        ))}
+      </select>
+      <select className="lsel" value="" onChange={(e) => { if (e.target.value) jumpTo(e.target.value) }} aria-label="Jump to section">
+        <option value="">☰ Sections of this lesson ({l.blocks.length})</option>
+        {l.blocks.map((b, i) => <option key={i} value={'b-' + i}>{i + 1}. {blockLabel(b).slice(0, 70)}</option>)}
+      </select>
+    </div>
+  )
+}
+
 function LessonPage({ id }) {
   const idx = ALL_LESSONS.findIndex((l) => l.id === id)
   const l = ALL_LESSONS[idx]
-  const [done, setDone] = useStored('done', {})
-  if (!l) return <p>غير موجود</p>
+  const done = doneStore.use()
+  const setDone = (v) => doneStore.set(v)
+  useEffect(() => { if (l) markVisit('L:' + l.id) }, [id])
+  if (!l) return <p>Not found</p>
   const u = UNITS.find((x) => x.id === l.unit)
   const prev = ALL_LESSONS[idx - 1]
   const next = ALL_LESSONS[idx + 1]
@@ -218,10 +333,11 @@ function LessonPage({ id }) {
       <div className="crumbs"><a href={'#/unit/' + u.id}>Unit {u.id}: {u.title}</a>{l.section && <span> · {l.section}</span>}</div>
       <h1 className="lesson-title" dir="ltr"><span>{l.id}</span> <Tap text={l.title} /></h1>
       <p className="ar-big">{l.titleAr}</p>
-      <Blocks blocks={l.blocks} />
+      <LessonBar l={l} />
+      <Blocks blocks={l.blocks} lid={l.id} />
       <div className="lesson-end">
         <button className={'btn' + (done[l.id] ? ' ghost' : '')} onClick={() => setDone({ ...done, [l.id]: !done[l.id] })}>
-          {done[l.id] ? '✔ تم – إلغاء العلامة' : 'خلّصت الدرس ✔'}
+          {done[l.id] ? '✔ Done – undo' : 'Mark lesson as done ✔'}
         </button>
         <div className="pn">
           {prev && <a className="btn ghost" href={'#/lesson/' + prev.id}>→ {prev.id}</a>}
@@ -253,8 +369,8 @@ function GrammarIndex() {
   const shown = UNITS.filter((u) => !unit || u.id === unit)
   return (
     <div className="gram-index">
-      <h1 className="page-title">📘 Grammar – القواعد بالتفصيل</h1>
-      <p className="lead">قواعد كتاب الوزارة مقسّمة حسب الوحدة ثم الدرس. كل قاعدة فيها شرح بالعربي وأمثلة وتريكات وتدريبات محلولة.</p>
+      <h1 className="page-title">📘 Grammar</h1>
+      <p className="lead">The Ministry book grammar, organized by unit and lesson. Each rule has an explanation, examples, tips and solved exercises.</p>
 
       <div className="gchips">
         <button className={'gchip' + (!unit ? ' on' : '')} onClick={() => setUnit(0)}>All units <small>{GRAMMAR.length}</small></button>
@@ -277,7 +393,7 @@ function GrammarIndex() {
                 <b>{u.title}</b>
                 <small>{u.titleAr}</small>
               </div>
-              <span className="gunit-count">{count} قواعد</span>
+              <span className="gunit-count">{count} rules</span>
             </header>
             <div className="gunit-body">
               {groups.map((g, gi) => (
@@ -286,7 +402,7 @@ function GrammarIndex() {
                     {g.lesson ? (
                       <a href={'#/lesson/' + g.lesson.id}><span className="lid">{g.lesson.id}</span> {g.lesson.title}</a>
                     ) : (
-                      <span className="glesson-extra">Unit review · مراجعة على الوحدة</span>
+                      <span className="glesson-extra">Unit review</span>
                     )}
                   </div>
                   <div className="glesson-items">
@@ -300,8 +416,8 @@ function GrammarIndex() {
                             <p>{x.summary}</p>
                           </div>
                           <div className="grule-meta">
-                            <span>✍️ {practice} تدريب محلول</span>
-                            <span className="grule-go">ادرس القاعدة ←</span>
+                            <span>✍️ {practice} solved exercises</span>
+                            <span className="grule-go">Study the rule →</span>
                           </div>
                         </a>
                       )
@@ -319,7 +435,7 @@ function GrammarIndex() {
 
 function GrammarPage({ id }) {
   const g = GRAMMAR.find((x) => x.id === id)
-  if (!g) return <p>غير موجود</p>
+  if (!g) return <p>Not found</p>
   const i = GRAMMAR.indexOf(g)
   return (
     <div className="lesson" style={{ '--uc': (UNITS.find((u) => u.id === g.unit) || {}).color }}>
@@ -337,7 +453,7 @@ function GrammarPage({ id }) {
 
 function ReviewPage({ id }) {
   const r = REVIEWS.find((x) => x.id === id)
-  if (!r) return <p>غير موجود</p>
+  if (!r) return <p>Not found</p>
   return (
     <div className="lesson">
       <h1 className="lesson-title" dir="ltr">Consolidation Review {r.id}</h1>
@@ -358,16 +474,16 @@ function VocabBank() {
   const list = all.filter((v) => (!unit || v.unit === unit) && (!q || (v.w + ' ' + v.ar).toLowerCase().includes(q.toLowerCase())))
   return (
     <div>
-      <h1 className="page-title">🔤 بنك الكلمات</h1>
-      <p className="lead">{all.length} كلمة من كل دروس الكتاب. اضغط 🔊 لسماع النطق.</p>
+      <h1 className="page-title">🔤 Word Bank</h1>
+      <p className="lead">{all.length} words from every lesson. Tap 🔊 to hear the pronunciation.</p>
       <div className="filters">
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث بالإنجليزي أو العربي" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search in English or Arabic" />
         <select value={unit} onChange={(e) => setUnit(+e.target.value)}>
-          <option value={0}>كل الوحدات</option>
+          <option value={0}>All units</option>
           {UNITS.map((u) => <option key={u.id} value={u.id}>Unit {u.id}</option>)}
         </select>
       </div>
-      <Blocks blocks={[{ type: 'vocab', title: 'Word Bank', titleAr: list.length + ' كلمة', items: list.length ? list : [{ w: '—', ar: 'لا توجد نتائج' }] }]} />
+      <Blocks blocks={[{ type: 'vocab', title: 'Word Bank', titleAr: list.length + ' words', items: list.length ? list : [{ w: '—', ar: 'No results' }] }]} />
     </div>
   )
 }
@@ -375,7 +491,7 @@ function VocabBank() {
 function TipsPage() {
   return (
     <div className="lesson">
-      <h1 className="page-title">🎯 تريكات الامتحان</h1>
+      <h1 className="page-title">🎯 Exam Tips</h1>
       <Blocks blocks={EXAM_TIPS} />
     </div>
   )
@@ -386,8 +502,8 @@ function StoryPage() {
     <div className="lesson">
       <h1 className="page-title">📖 The Lost World – Sir Arthur Conan Doyle</h1>
       <div className="block soon">
-        <p>القصة المقررة على الصف الثاني الثانوي البكالوريا هي <b dir="ltr">The Lost World</b>. ليها موقع كامل منفصل فيه الفصول بالترجمة والشرح والأسئلة بإجاباتها.</p>
-        <a className="btn" href={STORY_URL} target="_blank" rel="noreferrer">افتح موقع القصة ↗</a>
+        <p>The set story for the 2nd year Egyptian Baccalaureate is <b>The Lost World</b>. It has its own complete website with every chapter, translation, explanations and questions with answers.</p>
+        <a className="btn" href={STORY_URL} target="_blank" rel="noreferrer">Open the story website ↗</a>
       </div>
     </div>
   )
@@ -418,8 +534,8 @@ function SearchPage({ q }) {
   }, [ql, q])
   return (
     <div>
-      <h1 className="page-title">نتائج البحث: “{q}”</h1>
-      {!results.length && <p className="lead">لا توجد نتائج.</p>}
+      <h1 className="page-title">Search results: “{q}”</h1>
+      {!results.length && <p className="lead">No results.</p>}
       <div className="results">
         {results.map((r, i) => (
           <a key={i} href={'#' + r.href} className="result">
@@ -433,3 +549,70 @@ function SearchPage({ q }) {
 }
 
 export { Tap, SpeakBtn }
+
+/* ---------- student progress ---------- */
+function pct(a, b) { return b ? Math.round((100 * a) / b) : 0 }
+function Bar({ v, tone }) { return <div className={'pbar ' + (tone || '')}><span style={{ width: Math.min(100, v) + '%' }} /></div> }
+function toneOf(acc, n) { return n < 3 ? '' : acc >= 80 ? 'good' : acc >= 60 ? 'mid' : 'low' }
+
+function ProgressPage() {
+  const done = doneStore.use()
+  const prog = progStore.use()
+  const visits = visitStore.use()
+  const [moa, setMoa] = useState(null)
+  const [sure, setSure] = useState(false)
+  useEffect(() => { import('./data/moasser.js').then((m) => setMoa(m.MOASSER)) }, [])
+  const ent = Object.entries(prog)
+  const stat = (prefix) => { const xs = ent.filter(([k]) => k.startsWith(prefix)); return { n: xs.length, ok: xs.filter(([, v]) => v).length } }
+  const moaTotal = (lid) => (moa && moa[lid] ? moa[lid].reduce((n, e) => n + e.items.filter((it) => it.o && it.a != null).length, 0) : 0)
+  const L = stat('L:'), M = stat('M:')
+  const nDone = ALL_LESSONS.filter((l) => done[l.id]).length
+  const rows = ALL_LESSONS.map((l) => {
+    const a = stat('L:' + l.id + ':'), m = stat('M:' + l.id + ':')
+    return { l, a, m, ga: gradable(l), gm: moaTotal(l.id), seen: visits['L:' + l.id] }
+  })
+  const weak = rows.filter((r) => (r.a.n + r.m.n) >= 5 && pct(r.a.ok + r.m.ok, r.a.n + r.m.n) < 60)
+  const last = Object.entries(visits).sort((a, b) => b[1] - a[1])[0]
+  const lastHref = last ? (last[0].startsWith('M:') ? '#/moasser/' + last[0].slice(2) : '#/lesson/' + last[0].slice(2)) : null
+  const next = ALL_LESSONS.find((l) => !done[l.id])
+  return (
+    <div className="lesson progress-page">
+      <h1 className="page-title">📊 My Progress</h1>
+      <p className="lead">Your progress is saved automatically on this device: lessons you mark as done, and every question you answer (your first try counts).</p>
+      <div className="pcards">
+        <div className="pcard"><small>Lessons done</small><b>{nDone}/{ALL_LESSONS.length}</b><Bar v={pct(nDone, ALL_LESSONS.length)} /></div>
+        <div className="pcard"><small>Ministry book questions</small><b>{L.n}</b><span>{L.n ? pct(L.ok, L.n) + '% correct' : 'not started'}</span><Bar v={pct(L.ok, L.n)} tone={toneOf(pct(L.ok, L.n), L.n)} /></div>
+        <div className="pcard"><small>Al-Moasser questions</small><b>{M.n}</b><span>{M.n ? pct(M.ok, M.n) + '% correct' : 'not started'}</span><Bar v={pct(M.ok, M.n)} tone={toneOf(pct(M.ok, M.n), M.n)} /></div>
+      </div>
+      <div className="pnext">
+        {lastHref && <a className="btn" href={lastHref}>▶ Continue where you stopped</a>}
+        {next && <a className="btn ghost" href={'#/lesson/' + next.id}>Next lesson to finish: {next.id}</a>}
+      </div>
+      {weak.length > 0 && (
+        <div className="weak">
+          <h3>⚠️ Lessons to review (less than 60% correct)</h3>
+          {weak.map((r) => <a key={r.l.id} href={'#/lesson/' + r.l.id}>{r.l.id} {r.l.title} – {pct(r.a.ok + r.m.ok, r.a.n + r.m.n)}%</a>)}
+        </div>
+      )}
+      {UNITS.map((u) => (
+        <section key={u.id} className="punit" style={{ '--uc': u.color }}>
+          <h2>Unit {u.id}: {u.title} <small>{u.lessons.filter((l) => done[l.id]).length}/{u.lessons.length} done</small></h2>
+          <div className="ptable">
+            <div className="prow phead"><span>Lesson</span><span>Ministry book</span><span>Al-Moasser</span></div>
+            {rows.filter((r) => r.l.unit === u.id).map(({ l, a, m, ga, gm, seen }) => (
+              <div key={l.id} className="prow">
+                <span><a href={'#/lesson/' + l.id}>{done[l.id] ? '✔ ' : seen ? '◐ ' : '○ '}{l.id} {l.title}</a></span>
+                <span>{a.n ? <>{a.n}/{ga} answered · <b>{pct(a.ok, a.n)}%</b></> : <i>–</i>}<Bar v={pct(a.n, ga)} tone={toneOf(pct(a.ok, a.n), a.n)} /></span>
+                <span>{m.n ? <>{m.n}/{gm || '…'} answered · <b>{pct(m.ok, m.n)}%</b></> : <a href={'#/moasser/' + l.id}><i>start</i></a>}<Bar v={pct(m.n, gm)} tone={toneOf(pct(m.ok, m.n), m.n)} /></span>
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
+      <p className="note">✔ done · ◐ opened · ○ not opened yet. The bar shows how many questions you answered; its colour shows your score (green 80%+, amber 60–79%, red below 60%).</p>
+      <button className={'btn ghost reset' + (sure ? ' danger' : '')} onClick={() => { if (sure) { resetProgress(); setSure(false) } else setSure(true) }}>
+        {sure ? 'Tap again to delete all progress' : 'Reset my progress'}
+      </button>
+    </div>
+  )
+}

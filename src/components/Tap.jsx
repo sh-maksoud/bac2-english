@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { lookupLocal, lookupOnline, speak, useSpeaking } from '../lib.js'
+import { lookupLocal, lookupOnline, speak, useSpeaking, tapStore, notebookStore, toggleWord } from '../lib.js'
 
 /* Any English text: every word can be tapped to see its Arabic meaning */
 export function Tap({ text, as: Tag = 'span', className = '' }) {
+  const on = tapStore.use()
   if (text == null) return null
+  if (!on) return <Tag className={'en ' + className} dir="ltr">{String(text)}</Tag>
   const parts = String(text).split(/([A-Za-z][A-Za-z'’-]*[A-Za-z]|[A-Za-z])/g)
   return (
     <Tag className={'en ' + className} dir="ltr">
@@ -26,6 +28,16 @@ export function Tap({ text, as: Tag = 'span', className = '' }) {
   )
 }
 
+export function SaveWord({ w, ar, small }) {
+  const nb = notebookStore.use()
+  const on = !!nb[String(w).toLowerCase()]
+  return (
+    <button className={'saveword' + (on ? ' on' : '') + (small ? ' small' : '')} title={on ? 'Remove from My Notebook' : 'Save to My Notebook'} onClick={(e) => { e.stopPropagation(); toggleWord(w, ar) }}>
+      {on ? '★' : '☆'}{!small && <span>{on ? ' Saved' : ' Save'}</span>}
+    </button>
+  )
+}
+
 export function WordPopup() {
   const [state, setState] = useState(null)
   const ref = useRef(null)
@@ -37,7 +49,7 @@ export function WordPopup() {
       setState({ word, x, y, top, ar: local ? local.ar : null, base: local ? local.word : null, loading: !local })
       if (!local) {
         const t = await lookupOnline(word)
-        setState((s) => (s && s.word === word ? { ...s, ar: t || 'لا توجد ترجمة متاحة الآن', loading: false } : s))
+        setState((s) => (s && s.word === word ? { ...s, ar: t || 'Translation not available right now', loading: false } : s))
       }
     }
     const close = () => setState(null)
@@ -62,10 +74,11 @@ export function WordPopup() {
     <div className="popup" style={style} ref={ref} onClick={(e) => e.stopPropagation()}>
       <div className="popup-head">
         <b dir="ltr">{state.word}</b>
-        <button className="icon" title="نطق" onClick={() => speak(state.word, 'w:' + state.word, 0.8)}>🔊</button>
+        <button className="icon" title="Pronounce" onClick={() => speak(state.word, 'w:' + state.word)}>🔊</button>
       </div>
       {state.base && state.base !== state.word.toLowerCase() && <div className="popup-base" dir="ltr">({state.base})</div>}
-      <div className="popup-ar">{state.loading ? '...جاري الترجمة' : state.ar}</div>
+      <div className="popup-ar">{state.loading ? 'Translating…' : state.ar}</div>
+      {!state.loading && <div className="popup-save"><SaveWord w={state.base || state.word.toLowerCase()} ar={state.ar} /></div>}
     </div>
   )
 }
@@ -74,7 +87,7 @@ export function SpeakBtn({ text, id, label = '' }) {
   const key = id || text
   const on = useSpeaking(key)
   return (
-    <button className={'speak' + (on ? ' on' : '')} title={on ? 'إيقاف' : 'استماع'} onClick={(e) => { e.stopPropagation(); speak(text, key) }}>
+    <button className={'speak' + (on ? ' on' : '')} title={on ? 'Stop' : 'Listen'} onClick={(e) => { e.stopPropagation(); speak(text, key) }}>
       {on ? '⏹' : '🔊'}{label && <span>{label}</span>}
     </button>
   )

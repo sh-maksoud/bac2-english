@@ -37,17 +37,49 @@ let currentId = null
 const listeners = new Set()
 function notify() { listeners.forEach((fn) => fn(currentId)) }
 
-function pickVoice() {
-  const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : []
-  return (
-    voices.find((v) => /en-GB/i.test(v.lang) && /female|libby|sonia|google uk/i.test(v.name)) ||
-    voices.find((v) => /en-GB/i.test(v.lang)) ||
-    voices.find((v) => /en-US/i.test(v.lang)) ||
-    voices.find((v) => /^en/i.test(v.lang)) || null
-  )
+/* ---------- generic tiny stores (shared settings) ---------- */
+function makeStore(key, initial) {
+  let value = load(key, initial)
+  const subs = new Set()
+  return {
+    get: () => value,
+    set: (v) => { value = v; save(key, v); subs.forEach((fn) => fn(v)) },
+    use() {
+      const [v, setV] = useState(value)
+      useEffect(() => { subs.add(setV); return () => subs.delete(setV) }, [])
+      return v
+    },
+  }
 }
+export const voiceStore = makeStore('voiceIdx', 0)
+export const rateStore = makeStore('voiceRate', 0.9)
+export const tapStore = makeStore('tapOn', true)
 
-export function speak(text, id = text, rate = 0.9) {
+/* four English voices: UK female, UK male, US female, US male (best match available on the device) */
+export const VOICE_SLOTS = [
+  { label: 'British – female', lang: /en-GB/i, hint: /female|libby|sonia|hazel|kate|serena|susan|google uk english female|mia|maisie/i },
+  { label: 'British – male', lang: /en-GB/i, hint: /male|ryan|george|thomas|daniel|arthur|oliver|google uk english male/i },
+  { label: 'American – female', lang: /en-US/i, hint: /female|aria|jenny|zira|samantha|ava|allison|michelle|google us english/i },
+  { label: 'American – male', lang: /en-US/i, hint: /male|guy|david|mark|alex|fred|tom|eric|christopher|andrew/i },
+]
+export function getVoices() {
+  return window.speechSynthesis ? window.speechSynthesis.getVoices().filter((v) => /^en/i.test(v.lang)) : []
+}
+export function voiceFor(slot) {
+  const all = getVoices()
+  if (!all.length) return null
+  const s = VOICE_SLOTS[slot] || VOICE_SLOTS[0]
+  const sameLang = all.filter((v) => s.lang.test(v.lang))
+  const isMale = /– male/.test(s.label)
+  const byHint = sameLang.find((v) => s.hint.test(v.name) && (isMale ? !/female/i.test(v.name) : true))
+  if (byHint) return byHint
+  if (sameLang.length) return sameLang[Math.min(isMale ? 1 : 0, sameLang.length - 1)]
+  return all[slot % all.length]
+}
+function pickVoice() { return voiceFor(voiceStore.get()) }
+
+export function speak(text, id = text, rate) {
+  if (rate == null) rate = rateStore.get()
   const synth = window.speechSynthesis
   if (!synth) return
   if (currentId === id) { synth.cancel(); currentId = null; notify(); return }
@@ -140,3 +172,40 @@ export function useArMode() {
   useEffect(() => { arListeners.add(setV); return () => arListeners.delete(setV) }, [])
   return v
 }
+
+/* ---------- student progress (saved on this device) ---------- */
+function makeStore2(key, initial) {
+  let value = load(key, initial)
+  const subs = new Set()
+  return {
+    get: () => value,
+    set: (v) => { value = v; save(key, v); subs.forEach((fn) => fn(v)) },
+    use() {
+      const [v, setV] = useState(value)
+      useEffect(() => { subs.add(setV); return () => subs.delete(setV) }, [])
+      return v
+    },
+  }
+}
+export const progStore = makeStore2('progress', {})   // question id -> 1 (correct) / 0 (wrong), first attempt only
+export const visitStore = makeStore2('visits', {})    // page id -> last visit time
+export const doneStore = makeStore2('done', {})       // lesson id -> true
+export function recordAnswer(id, ok) {
+  if (!id) return
+  const v = progStore.get()
+  if (id in v) return
+  progStore.set({ ...v, [id]: ok ? 1 : 0 })
+}
+export function markVisit(id) { visitStore.set({ ...visitStore.get(), [id]: Date.now() }) }
+export function resetProgress() { progStore.set({}); visitStore.set({}); doneStore.set({}) }
+
+/* ---------- my notebook (words to memorise) & fixed mistakes ---------- */
+export const notebookStore = makeStore2('notebook', {}) // word -> { ar, t }
+export function toggleWord(word, ar) {
+  const w = String(word).trim(); if (!w) return
+  const v = { ...notebookStore.get() }
+  if (v[w.toLowerCase()]) delete v[w.toLowerCase()]
+  else v[w.toLowerCase()] = { w, ar: ar || '', t: Date.now() }
+  notebookStore.set(v)
+}
+export const fixedStore = makeStore2('fixedMistakes', {}) // question id -> true once answered correctly in review

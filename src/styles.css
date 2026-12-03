@@ -556,3 +556,18 @@ td .en { font-size: 15px; }
 [data-ar='off'] .gsum-ar { display: none; }
 .trans-exam { border: 2px solid #fca311; }
 .tr-total { text-align: right; font-size: 18px; margin-top: 6px; }
+/* ---------- v7 mobile tidy ---------- */
+.selfmark { flex-wrap: nowrap; white-space: nowrap; }
+.selfmark .gchip { padding: 4px 12px; min-width: 38px; justify-content: center; }
+@media (max-width: 640px) {
+  .sum-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; overflow: visible; position: static; padding: 0; }
+  .sum-tabs .gchip { white-space: normal; text-align: center; justify-content: center; font-size: 12.5px; padding: 7px 4px; line-height: 1.25; }
+  .exam-practice .gchips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; overflow: visible; }
+  .exam-practice .gchips .gchip { justify-content: center; font-size: 13px; padding: 7px 4px; }
+  .selfmark { font-size: 13px; gap: 4px; }
+  .mock-bar { top: 54px; }
+}
+.qa-q { min-width: 0; }
+.qa-main { flex: 1; min-width: 0; }
+.tr-src, .tr-in, .answer { max-width: 100%; box-sizing: border-box; }
+@media (max-width: 640px) { .trans-exam { padding: 12px 10px; } .trans-exam .qa { padding: 10px 8px; } .selfmark .gchip { padding: 4px 10px; min-width: 34px; } }

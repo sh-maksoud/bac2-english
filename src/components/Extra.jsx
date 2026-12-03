@@ -152,11 +152,9 @@ function RetryCard({ id, r }) {
 export function MistakesPage() {
   const prog = progStore.use()
   const fixed = fixedStore.use()
-  const [M, setM] = useState(null)
   const [show, setShow] = useState('todo')
-  useEffect(() => { import('../data/moasser.js').then((m) => setM(m.MOASSER)) }, [])
   const wrong = Object.entries(prog).filter(([, v]) => v === 0).map(([k]) => k)
-  const list = wrong.map((id) => ({ id, r: id.startsWith('M:') ? resolveM(id, M) : resolveL(id) })).filter((x) => x.r)
+  const list = wrong.filter((id) => id.startsWith('L:')).map((id) => ({ id, r: resolveL(id) })).filter((x) => x.r)
   const todo = list.filter((x) => !fixed[x.id]), done = list.filter((x) => fixed[x.id])
   const shown = show === 'todo' ? todo : done
   return (
@@ -167,7 +165,7 @@ export function MistakesPage() {
         <button className={'gchip' + (show === 'todo' ? ' on' : '')} onClick={() => setShow('todo')}>To fix <small>{todo.length}</small></button>
         <button className={'gchip' + (show === 'done' ? ' on' : '')} onClick={() => setShow('done')}>Fixed <small>{done.length}</small></button>
       </div>
-      {!list.length && <div className="empty">No mistakes yet 👏 Answer questions in the lessons or in Al-Moasser, and any wrong answer will appear here for review.</div>}
+      {!list.length && <div className="empty">No mistakes yet 👏 Answer questions in the lessons, and any wrong answer will appear here for review.</div>}
       {list.length > 0 && !shown.length && <div className="empty">{show === 'todo' ? 'All your mistakes are fixed 🎉' : 'Nothing fixed yet – start with “To fix”.'}</div>}
       <ol className="qa-list">{shown.map(({ id, r }) => <RetryCard key={id} id={id} r={r} />)}</ol>
     </div>
@@ -232,11 +230,11 @@ const EXAM = [
   { n: '1', t: 'Vocabulary & Grammar', m: 8, q: 'Q1: choose the TWO correct answers from 5 options (2 sentences = 2 marks). Q2: 12 multiple-choice sentences (4 options) on vocabulary, grammar and writing skills (6 marks).',
     ar: 'السؤال الأول: اختيار إجابتين صحيحتين من 5 بدائل (جملتان = درجتان). السؤال الثاني: 12 جملة اختيار من متعدد (4 بدائل) في المفردات والقواعد ومهارات الكتابة (6 درجات).',
     need: 'Know every unit\'s key words, word families and grammar rules, and practise choosing two correct answers.', needAr: 'احفظ كلمات كل وحدة وعائلات الكلمات وقواعدها، واتدرب على اختيار إجابتين صح.',
-    cover: 'yes', links: [['#/practice/two', 'Choose-two practice'], ['#/summary/1', 'Unit summaries & tricks'], ['#/grammar', 'Grammar'], ['#/vocab', 'Word bank'], ['#/moasser/1.1', 'Al-Moasser MCQs']], note: '', noteAr: '' },
+    cover: 'yes', links: [['#/practice/two', 'Choose-two practice'], ['#/summary/1', 'Unit summaries & tricks'], ['#/grammar', 'Grammar'], ['#/vocab', 'Word bank']], note: '', noteAr: '' },
   { n: '2', t: 'Reading Comprehension', m: 7, q: 'One UNSEEN passage (220–250 words) that does not use the textbook vocabulary, followed by 7 multiple-choice questions.',
     ar: 'قطعة غير مقروءة (220–250 كلمة) ليست من مفردات الكتاب، يليها 7 أسئلة اختيار من متعدد.',
     need: 'Read many new texts; practise main idea, detail, inference, vocabulary-in-context and best-title questions.', needAr: 'اقرأ نصوصًا جديدة كثيرة، واتدرب على أسئلة الفكرة الرئيسية والتفاصيل والاستنتاج ومعنى الكلمة من السياق وأفضل عنوان.',
-    cover: 'yes', links: [['#/practice/read', 'Unseen reading passages (7 questions each)'], ['#/moasser/1.1', 'Al-Moasser: Listening & Reading'], ['#/tips', 'Exam tips']], note: '', noteAr: '' },
+    cover: 'yes', links: [['#/practice/read', 'Unseen reading passages (7 questions each)'], ['#/tips', 'Exam tips']], note: '', noteAr: '' },
   { n: '3', t: 'Translation', m: 4, q: 'Two paragraphs, two sentences each: one from English into Arabic and one from Arabic into English.',
     ar: 'فقرتان، كل فقرة جملتان: واحدة من الإنجليزية إلى العربية وأخرى من العربية إلى الإنجليزية.',
     need: 'Translate meaning, not word by word; keep the right tense; use the unit\'s vocabulary.', needAr: 'ترجم المعنى لا الكلمة، وحافظ على الزمن الصحيح، واستخدم مفردات الوحدة.',

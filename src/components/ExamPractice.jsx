@@ -2,6 +2,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { Tap, SpeakBtn } from './Tap.jsx'
 import { useStored, useArMode } from '../lib.js'
 import { TWO5, READING, TRANSLATION, REPHRASE, STORY, ESSAYS } from '../data/exam.js'
+import { MCQ_BANK } from '../data/exam2.js'
+import { ALL_LESSONS } from '../data/index.js'
+import { GRAMMAR } from '../data/grammar.js'
 
 const L = 'abcde'
 const norm = (s) => String(s || '').toLowerCase()
@@ -191,22 +194,23 @@ function EssayTask({ e, onScore }) {
 }
 
 /* ---------- mock exam ---------- */
-function useMoasserMCQs(units) {
-  const [m, setM] = useState(null)
-  useEffect(() => { import('../data/moasser.js').then((x) => setM(x.MOASSER)) }, [])
+function useMCQPool(units) {
   return useMemo(() => {
-    if (!m) return null
     const all = []
-    Object.entries(m).forEach(([lid, exs]) => {
-      if (!units.includes(+lid[0])) return
-      exs.forEach((e) => e.items.forEach((it) => { if (it.o && it.o.length === 4 && it.a != null && !it.L && it.q.length > 15 && it.q.length < 220 && !/^Choose the correct/.test(it.q)) all.push({ q: it.q, o: it.o, a: it.a }) }))
-    })
-    return all
-  }, [m, units.join()])
+    const take = (u, it) => { if (it.opts && it.opts.length === 4 && it.ans != null && units.includes(u)) all.push({ q: String(it.q).replace(/^\d+\.\s*/, ''), o: it.opts, a: it.ans }) }
+    ALL_LESSONS.forEach((l) => l.blocks.forEach((b) => {
+      if (b.type === 'qa') b.items.forEach((it) => take(l.unit, it))
+      if (b.type === 'listening') b.groups.forEach((g) => g.items.forEach((it) => take(l.unit, it)))
+    }))
+    GRAMMAR.forEach((g) => g.blocks.forEach((b) => { if (b.type === 'qa') b.items.forEach((it) => take(g.unit, it)) }))
+    MCQ_BANK.forEach((x) => { if (units.includes(x.u)) all.push({ q: x.q, o: x.o, a: x.a }) })
+    // shuffle the options so the right answer is not always in the same place
+    return all.map((x) => { const idx = shuffle([0, 1, 2, 3]); return { q: x.q, o: idx.map((i) => x.o[i]), a: idx.indexOf(x.a) } })
+  }, [units.join()])
 }
 
 function MockExam({ units }) {
-  const pool = useMoasserMCQs(units)
+  const pool = useMCQPool(units)
   const [seed, setSeed] = useState(0)
   const [started, setStarted] = useState(false)
   const [end, setEnd] = useState(null)
@@ -281,8 +285,18 @@ function MockExam({ units }) {
   )
 }
 
+function MCQTab({ units }) {
+  const pool = useMCQPool(units)
+  const [n, setN] = useState(20)
+  return (<>
+    <p className="note" dir="ltr">Exam question 2 format: choose the correct answer (a, b, c or d). {pool.length} questions.</p>
+    <ol className="qa-list">{pool.slice(0, n).map((x, i) => <MCQ key={i} {...x} n={i + 1} />)}</ol>
+    {n < pool.length && <button className="btn ghost" onClick={() => setN(n + 20)}>Show 20 more</button>}
+  </>)
+}
+
 /* ---------- page ---------- */
-const TABS = [['mock', '🕒 Mock exam'], ['two', '✌️ Choose two'], ['read', '📖 Unseen reading'], ['trans', '🔁 Translation'], ['reph', '✏️ Rephrasing'], ['story', '📚 The Lost World'], ['essay', '✍️ Essay']]
+const TABS = [['mock', '🕒 Mock exam'], ['mcq', '✅ Multiple choice'], ['two', '✌️ Choose two'], ['read', '📖 Unseen reading'], ['trans', '🔁 Translation'], ['reph', '✏️ Rephrasing'], ['story', '📚 The Lost World'], ['essay', '✍️ Essay']]
 export function ExamPracticePage({ tab }) {
   const [t, setT] = useStored('exTab', 'mock')
   useEffect(() => { if (tab) setT(tab) }, [tab])
@@ -302,6 +316,7 @@ export function ExamPracticePage({ tab }) {
       <div className="sum-tabs" dir="ltr">{TABS.map(([k, l]) => <button key={k} className={'gchip' + (cur === k ? ' on' : '')} onClick={() => setT(k)}>{l}</button>)}</div>
 
       {cur === 'mock' && <MockExam key={units.join()} units={units} />}
+      {cur === 'mcq' && <MCQTab units={units} />}
       {cur === 'two' && <><p className="note" dir="ltr">Choose the TWO correct answers from a, b, c, d or e.</p><ol className="qa-list">{TWO5.filter(inU).map((it, i) => <Two5 key={unit + '-' + i} it={it} n={i + 1} />)}</ol></>}
       {cur === 'read' && READING.filter(inU).map((r) => <ReadingTask key={r.id} r={r} />)}
       {cur === 'trans' && <TransExam key={'te' + units.join()} units={units} />}

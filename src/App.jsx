@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useAnySpeaking, stopSpeaking, doneStore, progStore, visitStore, markVisit, resetProgress, useRoute, go, useStored, registerWords, useArMode, setArMode, voiceStore, rateStore, tapStore, VOICE_SLOTS, voiceFor, speak } from './lib.js'
 import { Logo } from './components/Logo.jsx'
-import { MoasserPage } from './components/Moasser.jsx'
 import { SummaryPage, MistakesPage, NotebookPage, ExamGuidePage } from './components/Extra.jsx'
 import { ExamPracticePage } from './components/ExamPractice.jsx'
 import { UNITS, REVIEWS, ALL_LESSONS } from './data/index.js'
@@ -31,7 +30,6 @@ export default function App() {
   else if (parts[0] === 'review') page = <ReviewPage id={parts[1]} />
   else if (parts[0] === 'vocab') page = <VocabBank />
   else if (parts[0] === 'tips') page = <TipsPage />
-  else if (parts[0] === 'moasser') page = <MoasserPage id={parts[1]} />
   else if (parts[0] === 'story') page = <StoryPage />
   else if (parts[0] === 'progress') page = <ProgressPage />
   else if (parts[0] === 'summary') page = <SummaryPage unit={+parts[1] || 1} />
@@ -175,8 +173,6 @@ function NavLinks({ route }) {
       {link('/grammar', '📘 All Grammar Rules')}
       {link('/vocab', '🔤 Word Bank & Flashcards')}
       {link('/tips', '🎯 Exam Tips')}
-      <div className="nav-h">📗 External Book</div>
-      <a href="#/moasser/1.1" className={'nl' + (route.startsWith('/moasser') ? ' cur' : '')}>Al-Moasser – Questions & Answers</a>
       <div className="nav-h">🏆 Exam & My Study</div>
       {link('/exam', '🏆 Exam Guide – Full Marks')}
       <a href="#/practice" className={'nl' + (route.startsWith('/practice') ? ' cur' : '')}>📝 Exam Practice & Mock Exam</a>
@@ -256,7 +252,6 @@ function Home() {
         <a className="unit-card plain" href="#/grammar"><h3>📘 Grammar</h3><p>{GRAMMAR.length} rules with explanations, examples, tips and solved exercises</p></a>
         <a className="unit-card plain" href="#/vocab"><h3>🔤 Word Bank</h3><p>All the course words with meanings, pronunciation and flashcards</p></a>
         <a className="unit-card plain" href="#/tips"><h3>🎯 Exam Tips</h3><p>How to answer JRE, T/F/NG and writing questions</p></a>
-        <a className="unit-card plain" href="#/moasser/1.1"><h3>📗 Al-Moasser</h3><p>2,320 questions with answers, lesson by lesson</p></a>
         <a className="unit-card plain" href={STORY_URL} target="_blank" rel="noreferrer"><h3>📖 The Lost World</h3><p>The set story</p></a>
       </div>
     </div>
@@ -639,21 +634,18 @@ function ProgressPage() {
   const done = doneStore.use()
   const prog = progStore.use()
   const visits = visitStore.use()
-  const [moa, setMoa] = useState(null)
   const [sure, setSure] = useState(false)
-  useEffect(() => { import('./data/moasser.js').then((m) => setMoa(m.MOASSER)) }, [])
   const ent = Object.entries(prog)
   const stat = (prefix) => { const xs = ent.filter(([k]) => k.startsWith(prefix)); return { n: xs.length, ok: xs.filter(([, v]) => v).length } }
-  const moaTotal = (lid) => (moa && moa[lid] ? moa[lid].reduce((n, e) => n + e.items.filter((it) => it.o && it.a != null).length, 0) : 0)
-  const L = stat('L:'), M = stat('M:')
+  const L = stat('L:')
   const nDone = ALL_LESSONS.filter((l) => done[l.id]).length
   const rows = ALL_LESSONS.map((l) => {
-    const a = stat('L:' + l.id + ':'), m = stat('M:' + l.id + ':')
-    return { l, a, m, ga: gradable(l), gm: moaTotal(l.id), seen: visits['L:' + l.id] }
+    const a = stat('L:' + l.id + ':')
+    return { l, a, ga: gradable(l), seen: visits['L:' + l.id] }
   })
-  const weak = rows.filter((r) => (r.a.n + r.m.n) >= 5 && pct(r.a.ok + r.m.ok, r.a.n + r.m.n) < 60)
+  const weak = rows.filter((r) => r.a.n >= 5 && pct(r.a.ok, r.a.n) < 60)
   const last = Object.entries(visits).sort((a, b) => b[1] - a[1])[0]
-  const lastHref = last ? (last[0].startsWith('M:') ? '#/moasser/' + last[0].slice(2) : '#/lesson/' + last[0].slice(2)) : null
+  const lastHref = last ? '#/lesson/' + last[0].slice(2) : null
   const next = ALL_LESSONS.find((l) => !done[l.id])
   return (
     <div className="lesson progress-page">
@@ -662,7 +654,7 @@ function ProgressPage() {
       <div className="pcards">
         <div className="pcard"><small>Lessons done</small><b>{nDone}/{ALL_LESSONS.length}</b><Bar v={pct(nDone, ALL_LESSONS.length)} /></div>
         <div className="pcard"><small>Ministry book questions</small><b>{L.n}</b><span>{L.n ? pct(L.ok, L.n) + '% correct' : 'not started'}</span><Bar v={pct(L.ok, L.n)} tone={toneOf(pct(L.ok, L.n), L.n)} /></div>
-        <div className="pcard"><small>Al-Moasser questions</small><b>{M.n}</b><span>{M.n ? pct(M.ok, M.n) + '% correct' : 'not started'}</span><Bar v={pct(M.ok, M.n)} tone={toneOf(pct(M.ok, M.n), M.n)} /></div>
+        
       </div>
       <div className="pnext">
         {lastHref && <a className="btn" href={lastHref}>▶ Continue where you stopped</a>}
@@ -671,19 +663,18 @@ function ProgressPage() {
       {weak.length > 0 && (
         <div className="weak">
           <h3>⚠️ Lessons to review (less than 60% correct)</h3>
-          {weak.map((r) => <a key={r.l.id} href={'#/lesson/' + r.l.id}>{r.l.id} {r.l.title} – {pct(r.a.ok + r.m.ok, r.a.n + r.m.n)}%</a>)}
+          {weak.map((r) => <a key={r.l.id} href={'#/lesson/' + r.l.id}>{r.l.id} {r.l.title} – {pct(r.a.ok, r.a.n)}%</a>)}
         </div>
       )}
       {UNITS.map((u) => (
         <section key={u.id} className="punit" style={{ '--uc': u.color }}>
           <h2>Unit {u.id}: {u.title} <small>{u.lessons.filter((l) => done[l.id]).length}/{u.lessons.length} done</small></h2>
           <div className="ptable">
-            <div className="prow phead"><span>Lesson</span><span>Ministry book</span><span>Al-Moasser</span></div>
-            {rows.filter((r) => r.l.unit === u.id).map(({ l, a, m, ga, gm, seen }) => (
+            <div className="prow phead"><span>Lesson</span><span>Questions answered</span></div>
+            {rows.filter((r) => r.l.unit === u.id).map(({ l, a, ga, seen }) => (
               <div key={l.id} className="prow">
                 <span><a href={'#/lesson/' + l.id}>{done[l.id] ? '✔ ' : seen ? '◐ ' : '○ '}{l.id} {l.title}</a></span>
                 <span>{a.n ? <>{a.n}/{ga} answered · <b>{pct(a.ok, a.n)}%</b></> : <i>–</i>}<Bar v={pct(a.n, ga)} tone={toneOf(pct(a.ok, a.n), a.n)} /></span>
-                <span>{m.n ? <>{m.n}/{gm || '…'} answered · <b>{pct(m.ok, m.n)}%</b></> : <a href={'#/moasser/' + l.id}><i>start</i></a>}<Bar v={pct(m.n, gm)} tone={toneOf(pct(m.ok, m.n), m.n)} /></span>
               </div>
             ))}
           </div>

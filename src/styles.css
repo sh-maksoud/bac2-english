@@ -571,3 +571,21 @@ td .en { font-size: 15px; }
 .qa-main { flex: 1; min-width: 0; }
 .tr-src, .tr-in, .answer { max-width: 100%; box-sizing: border-box; }
 @media (max-width: 640px) { .trans-exam { padding: 12px 10px; } .trans-exam .qa { padding: 10px 8px; } .selfmark .gchip { padding: 4px 10px; min-width: 34px; } }
+/* ---------- v8 home hero (mobile-friendly) ---------- */
+.hero-side { display: flex; align-items: center; gap: 16px; margin-top: 18px; padding: 14px; border-radius: 16px; background: rgba(255,255,255,.07); }
+.mini-ring { position: relative; width: 96px; height: 96px; flex: none; }
+.mini-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.mini-ring .ring-bg { fill: none; stroke: rgba(255,255,255,.15); stroke-width: 10; }
+.mini-ring .ring { fill: none; stroke: #fca311; stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset .6s; }
+.mini-ring-t { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; }
+.mini-ring-t b { font-size: 22px; line-height: 1; }
+.mini-ring-t small { font-size: 11px; opacity: .8; margin-top: 3px; }
+.hero-links { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.hero-links a { display: block; padding: 9px 12px; border-radius: 10px; background: rgba(255,255,255,.1); color: #fff; text-decoration: none; font-weight: 700; font-size: 14.5px; }
+.hero-links a:hover { background: rgba(252,163,17,.25); }
+.how2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; margin: 16px 0 6px; }
+.how2 > div { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); font-size: 14px; line-height: 1.4; }
+.how2 b { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--soft); font-size: 17px; }
+@media (min-width: 900px) { .hero { align-items: center; } .hero-side { flex-direction: column; align-items: stretch; margin-top: 0; min-width: 230px; } .mini-ring { margin: 0 auto; width: 120px; height: 120px; } }
+@media (max-width: 640px) { .hero-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .hero-btns .btn { justify-content: center; text-align: center; padding: 10px 8px; font-size: 14.5px; } }
+.hero-side { width: 100%; box-sizing: border-box; }

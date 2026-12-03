@@ -212,20 +212,24 @@ function Home() {
             <a className="btn ghost" href="#/practice/mock">📝 Mock Exam</a>
           </div>
         </div>
-        <div className="progress-ring">
-          <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" className="ring-bg" /><circle cx="60" cy="60" r="52" className="ring" style={{ strokeDasharray: 327, strokeDashoffset: 327 - (327 * n) / total }} /></svg>
-          <div><b>{n}/{total}</b><small>lessons done</small></div>
-          <a className="ring-link" href="#/progress">📊 My progress →</a>
-          <a className="ring-link" href="#/mistakes">🔁 My mistakes →</a>
-          <a className="ring-link" href="#/notebook">⭐ My notebook →</a>
+        <div className="hero-side">
+          <div className="mini-ring">
+            <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" className="ring-bg" /><circle cx="60" cy="60" r="52" className="ring" style={{ strokeDasharray: 327, strokeDashoffset: 327 - (327 * n) / total }} /></svg>
+            <div className="mini-ring-t"><b>{n}/{total}</b><small>lessons done</small></div>
+          </div>
+          <div className="hero-links">
+            <a href="#/progress">📊 My progress</a>
+            <a href="#/mistakes">🔁 My mistakes</a>
+            <a href="#/notebook">⭐ My notebook</a>
+          </div>
         </div>
       </section>
 
-      <div className="how">
-        <div><b>👆 Tap any word</b><span>See its Arabic meaning and hear it instantly.</span></div>
-        <div><b>Arabic: ON / OFF</b><span>Use the button at the top of the page to show or hide all translations at once, or the “Translate the text” button above any text.</span></div>
-        <div><b>🔊 Listen</b><span>Listen to any paragraph or word (tap once to play, tap again to stop). Choose from 4 voices and 4 speeds in ⚙️ Settings.</span></div>
-        <div><b>✔ Answers</b><span>Every question has a model answer with its translation.</span></div>
+      <div className="how2">
+        <div><b>👆</b><span><strong>Tap any word</strong> to see its meaning and hear it</span></div>
+        <div><b>🌐</b><span><strong>Arabic ON / OFF</strong> button at the top shows or hides all translation</span></div>
+        <div><b>🔊</b><span><strong>Listen</strong> to any text – 4 voices &amp; speeds in ⚙️</span></div>
+        <div><b>✔</b><span><strong>Every question</strong> has a model answer with translation</span></div>
       </div>
 
       <h2 className="sec-title">Units</h2>

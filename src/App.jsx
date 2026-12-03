@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { doneStore, progStore, visitStore, markVisit, resetProgress, useRoute, go, useStored, registerWords, useArMode, setArMode, voiceStore, rateStore, tapStore, VOICE_SLOTS, voiceFor, speak } from './lib.js'
+import { useAnySpeaking, stopSpeaking, doneStore, progStore, visitStore, markVisit, resetProgress, useRoute, go, useStored, registerWords, useArMode, setArMode, voiceStore, rateStore, tapStore, VOICE_SLOTS, voiceFor, speak } from './lib.js'
 import { Logo } from './components/Logo.jsx'
 import { MoasserPage } from './components/Moasser.jsx'
 import { SummaryPage, MistakesPage, NotebookPage, ExamGuidePage } from './components/Extra.jsx'
@@ -127,6 +127,38 @@ function ArSwitch() {
   )
 }
 
+function NavUnit({ u, route, done }) {
+  const inUnit = route === '/unit/' + u.id || route.startsWith('/lesson/' + u.id + '.') || route === '/summary/' + u.id ||
+    (u.id === 2 && route === '/review/A') || (u.id === 4 && route === '/review/B') ||
+    GRAMMAR.some((g) => g.unit === u.id && route === '/grammar/' + g.id)
+  const [open, setOpen] = useState(inUnit)
+  useEffect(() => { if (inUnit) setOpen(true) }, [inUnit])
+  const sub = (to, label, cls = '') => <a key={to} href={'#' + to} className={'nl sub ' + cls + (route === to ? ' cur' : '')}>{label}</a>
+  const gram = GRAMMAR.filter((g) => g.unit === u.id)
+  return (
+    <div className={'nav-unit' + (open ? ' open' : '')} style={{ '--uc': u.color }}>
+      <div className="nu-row">
+        <a href={'#/unit/' + u.id} className={'nl unit-l' + (route === '/unit/' + u.id ? ' cur' : '')}>
+          <span className="udot">{u.id}</span><span className="nu-t">{u.title}</span>
+        </a>
+        <button className="nu-tog" aria-label={open ? 'Close unit' : 'Open unit'} onClick={() => setOpen(!open)}>{open ? '▾' : '▸'}</button>
+      </div>
+      {open && (
+        <div className="nu-body">
+          <div className="nu-h">Lessons</div>
+          {u.lessons.map((l) => sub('/lesson/' + l.id, <><span className="nu-id">{l.id}</span> {l.title}{done[l.id] ? ' ✔' : ''}</>))}
+          <div className="nu-h">📘 Grammar</div>
+          {gram.map((g) => sub('/grammar/' + g.id, g.title, 'g'))}
+          <div className="nu-h">Revise</div>
+          {sub('/summary/' + u.id, '📝 Summary & Tricks')}
+          {u.id === 2 && sub('/review/A', '🧩 Revision Test A (Units 1 & 2)', 'rev')}
+          {u.id === 4 && sub('/review/B', '🧩 Revision Test B (Units 3 & 4)', 'rev')}
+        </div>
+      )}
+    </div>
+  )
+}
+
 function NavLinks({ route }) {
   const done = doneStore.use()
   const link = (to, label, cls = '') => (
@@ -135,32 +167,17 @@ function NavLinks({ route }) {
   return (
     <>
       {link('/', '🏠 Home')}
-      <div className="nav-h">Units – Ministry Book</div>
-      {UNITS.map((u) => (
-        <div key={u.id} className="nav-unit">
-          <a href={'#/unit/' + u.id} className={'nl unit-l' + (route === '/unit/' + u.id ? ' cur' : '')} style={{ '--uc': u.color }}>
-            <span className="udot">{u.id}</span> {u.title}
-          </a>
-          {route.includes('/unit/' + u.id) || (route.startsWith('/lesson/' + u.id + '.')) ? (
-            u.lessons.map((l) => (
-              <a key={l.id} href={'#/lesson/' + l.id} className={'nl sub' + (route === '/lesson/' + l.id ? ' cur' : '')}>
-                {done[l.id] ? '✔ ' : ''}{l.id} {l.title}
-              </a>
-            ))
-          ) : null}
-          {(route.includes('/unit/' + u.id) || route.startsWith('/lesson/' + u.id + '.') || route === '/summary/' + u.id) && link('/summary/' + u.id, '📝 Unit ' + u.id + ' Summary & Tricks', 'sub')}
-          {u.id === 2 && link('/review/A', '🧩 Consolidation Review A', 'rev')}
-          {u.id === 4 && link('/review/B', '🧩 Consolidation Review B', 'rev')}
-        </div>
-      ))}
-      <div className="nav-h">Revision</div>
-      {link('/grammar', '📘 Grammar')}
+      <div className="nav-h">📚 Ministry Book</div>
+      {UNITS.map((u) => <NavUnit key={u.id} u={u} route={route} done={done} />)}
+      {link('/story', '📖 The Lost World (Story)', 'story-l')}
+      <a href="#/practice/trans" className={'nl story-l' + (route === '/practice/trans' ? ' cur' : '')}>🔁 Translation (Exam Practice)</a>
+      <div className="nav-h">🔁 Revision</div>
+      {link('/grammar', '📘 All Grammar Rules')}
       {link('/vocab', '🔤 Word Bank & Flashcards')}
       {link('/tips', '🎯 Exam Tips')}
-      <div className="nav-h">More Resources</div>
-      <a href="#/moasser/1.1" className={'nl' + (route.startsWith('/moasser') ? ' cur' : '')}>📗 Al-Moasser – Questions & Answers</a>
-      {link('/story', '📖 The Lost World (Story)')}
-      <div className="nav-h">Exam & My Study</div>
+      <div className="nav-h">📗 External Book</div>
+      <a href="#/moasser/1.1" className={'nl' + (route.startsWith('/moasser') ? ' cur' : '')}>Al-Moasser – Questions & Answers</a>
+      <div className="nav-h">🏆 Exam & My Study</div>
       {link('/exam', '🏆 Exam Guide – Full Marks')}
       <a href="#/practice" className={'nl' + (route.startsWith('/practice') ? ' cur' : '')}>📝 Exam Practice & Mock Exam</a>
       {link('/progress', '📊 My Progress')}
@@ -239,7 +256,7 @@ function Home() {
         <a className="unit-card plain" href="#/grammar"><h3>📘 Grammar</h3><p>{GRAMMAR.length} rules with explanations, examples, tips and solved exercises</p></a>
         <a className="unit-card plain" href="#/vocab"><h3>🔤 Word Bank</h3><p>All the course words with meanings, pronunciation and flashcards</p></a>
         <a className="unit-card plain" href="#/tips"><h3>🎯 Exam Tips</h3><p>How to answer JRE, T/F/NG and writing questions</p></a>
-        <a className="unit-card plain" href="#/moasser/1.1"><h3>📗 Al-Moasser</h3><p>2,381 questions with answers, lesson by lesson</p></a>
+        <a className="unit-card plain" href="#/moasser/1.1"><h3>📗 Al-Moasser</h3><p>2,320 questions with answers, lesson by lesson</p></a>
         <a className="unit-card plain" href="#/story"><h3>📖 The Lost World</h3><p>The set story</p></a>
       </div>
     </div>
@@ -257,8 +274,6 @@ function UnitPage({ id }) {
         <h1 dir="ltr"><Tap text={'Unit ' + u.id + ': ' + u.title} /></h1>
         <p className="ar-big">{u.titleAr}</p>
       </div>
-      <a className="sum-banner" href={'#/summary/' + u.id}>📝 <b>Unit {u.id} Summary</b><span>Main ideas · grammar in one line · top tricks · difficult points explained</span></a>
-      <Blocks blocks={u.overview} />
       <h2 className="sec-title">Lessons</h2>
       <div className="lesson-list">
         {u.lessons.map((l) => (
@@ -266,12 +281,27 @@ function UnitPage({ id }) {
             <span className="lid">{l.id}</span>
             <div>
               <b dir="ltr">{l.title}</b>
-              <small>{l.titleAr}{l.section ? ' · ' + l.section : ''}</small>
+              <small className="lc-ar">{l.titleAr}</small>
+              {l.section && <small className="lc-sec" dir="ltr">{l.section}</small>}
             </div>
             {done[l.id] && <span className="tick">✔</span>}
           </a>
         ))}
       </div>
+      <h2 className="sec-title">📘 Grammar in this unit</h2>
+      <div className="ugram">
+        {GRAMMAR.filter((g) => g.unit === u.id).map((g) => (
+          <a key={g.id} href={'#/grammar/' + g.id} className="ugram-card">
+            <b dir="ltr">{g.title}</b>
+            {g.titleAr && <small>{g.titleAr}</small>}
+          </a>
+        ))}
+      </div>
+      <a className="sum-banner" href={'#/summary/' + u.id}>📝 <b>Unit {u.id} Summary & Tricks</b><span>Main ideas · grammar in one line · top tricks · difficult points explained</span></a>
+      <details className="uover">
+        <summary>📋 Unit Overview & Aims <small>(what you will learn in this unit)</small></summary>
+        <Blocks blocks={u.overview} />
+      </details>
     </div>
   )
 }
@@ -284,9 +314,11 @@ function FloatNav() {
     window.addEventListener('scroll', on, { passive: true }); on()
     return () => window.removeEventListener('scroll', on)
   }, [])
+  const speaking = useAnySpeaking()
   const atHome = !window.location.hash || window.location.hash === '#/' || window.location.hash === '#'
   return (
     <div className="fnav" dir="ltr">
+      {speaking && <button className="fbtn stop" title="Stop reading" aria-label="Stop reading" onClick={stopSpeaking}>⏹ Stop</button>}
       {!atHome && <button className="fbtn" title="Back" aria-label="Back" onClick={() => { if (window.history.length > 1) window.history.back(); else go('/') }}>← Back</button>}
       {y > 300 && <button className="fbtn" title="Top" aria-label="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>↑ Top</button>}
     </div>
@@ -300,7 +332,52 @@ export function jumpTo(elId) {
   window.scrollTo({ top: y, behavior: 'smooth' })
 }
 
+function useActiveBlock(n, key) {
+  const [cur, setCur] = useState(-1)
+  useEffect(() => {
+    const on = () => {
+      let idx = -1
+      for (let i = 0; i < n; i++) {
+        const el = document.getElementById('b-' + i)
+        if (el && el.getBoundingClientRect().top <= 150) idx = i
+        else if (el) break
+      }
+      setCur(idx)
+    }
+    on()
+    window.addEventListener('scroll', on, { passive: true })
+    return () => window.removeEventListener('scroll', on)
+  }, [key, n])
+  return cur
+}
+
+function SectionSelect({ blocks, label, k }) {
+  const cur = useActiveBlock(blocks.length, k)
+  return (
+    <select className="lsel cur-sec" value={cur >= 0 ? 'b-' + cur : ''} onChange={(e) => { if (e.target.value) jumpTo(e.target.value) }} aria-label="Jump to section">
+      <option value="">☰ {label} ({blocks.length})</option>
+      {blocks.map((b, i) => <option key={i} value={'b-' + i}>{i + 1}/{blocks.length} · {blockLabel(b).slice(0, 70)}</option>)}
+    </select>
+  )
+}
+
+function GrammarBar({ g }) {
+  return (
+    <div className="lbar" dir="ltr">
+      <select className="lsel" value={g.id} onChange={(e) => go('/grammar/' + e.target.value)} aria-label="Choose grammar rule">
+        {UNITS.map((u) => (
+          <optgroup key={u.id} label={'Unit ' + u.id + ': ' + u.title}>
+            {GRAMMAR.filter((x) => x.unit === u.id).map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}
+          </optgroup>
+        ))}
+      </select>
+      <SectionSelect blocks={g.blocks} label="Parts of this rule" k={g.id} />
+    </div>
+  )
+}
+
 function LessonBar({ l }) {
+  const cur = useActiveBlock(l.blocks.length, l.id)
   return (
     <div className="lbar" dir="ltr">
       <select className="lsel" value={l.id} onChange={(e) => go('/lesson/' + e.target.value)} aria-label="Choose lesson">
@@ -310,9 +387,9 @@ function LessonBar({ l }) {
           </optgroup>
         ))}
       </select>
-      <select className="lsel" value="" onChange={(e) => { if (e.target.value) jumpTo(e.target.value) }} aria-label="Jump to section">
+      <select className="lsel cur-sec" value={cur >= 0 ? 'b-' + cur : ''} onChange={(e) => { if (e.target.value) jumpTo(e.target.value) }} aria-label="Jump to section">
         <option value="">☰ Sections of this lesson ({l.blocks.length})</option>
-        {l.blocks.map((b, i) => <option key={i} value={'b-' + i}>{i + 1}. {blockLabel(b).slice(0, 70)}</option>)}
+        {l.blocks.map((b, i) => <option key={i} value={'b-' + i}>{i + 1}/{l.blocks.length} · {blockLabel(b).slice(0, 70)}</option>)}
       </select>
     </div>
   )
@@ -409,16 +486,14 @@ function GrammarIndex() {
                     {g.items.map((x) => {
                       const practice = x.blocks.filter((b) => b.type === 'qa').reduce((n, b) => n + b.items.length, 0)
                       return (
-                        <a key={x.id} href={'#/grammar/' + x.id} className="grule">
-                          <div className="grule-main">
+                        <a key={x.id} href={'#/grammar/' + x.id} className="grow">
+                          <span className="grow-n">{GRAMMAR.indexOf(x) + 1}</span>
+                          <span className="grow-main">
                             <b dir="ltr">{x.title}</b>
-                            <span className="grule-ar">{x.titleAr}</span>
-                            <p>{x.summary}</p>
-                          </div>
-                          <div className="grule-meta">
-                            <span>✍️ {practice} solved exercises</span>
-                            <span className="grule-go">Study the rule →</span>
-                          </div>
+                            <span className="grow-ar">{x.titleAr}</span>
+                            {x.summary && <span className="grow-sum">{x.summary}</span>}
+                          </span>
+                          <span className="grow-meta"><span>✍️ {practice}</span><span className="grow-go">›</span></span>
                         </a>
                       )
                     })}
@@ -440,12 +515,14 @@ function GrammarPage({ id }) {
   return (
     <div className="lesson" style={{ '--uc': (UNITS.find((u) => u.id === g.unit) || {}).color }}>
       <div className="crumbs"><a href="#/grammar">Grammar</a> · <a href={'#/unit/' + g.unit}>Unit {g.unit}</a>{(() => { const l = ALL_LESSONS.find((x) => x.blocks.some((b) => b.type === 'grammar' && b.ref === g.id)) || ALL_LESSONS.find((x) => x.id === GRAMMAR_EXTRA[g.id]); return l ? <> · <a href={'#/lesson/' + l.id}>Lesson {l.id}: {l.title}</a></> : null })()}</div>
-      <h1 className="lesson-title" dir="ltr"><Tap text={g.title} /></h1>
+      <h1 className="lesson-title" dir="ltr"><span>U{g.unit}</span> <Tap text={g.title} /></h1>
       <p className="ar-big">{g.titleAr}</p>
+      {g.summary && <div className="gsum gsum-ar" dir="rtl"><b>باختصار:</b> <span>{g.summary}</span></div>}
+      <GrammarBar g={g} />
       <Blocks blocks={g.blocks} />
-      <div className="lesson-end"><div className="pn">
-        {GRAMMAR[i - 1] && <a className="btn ghost" href={'#/grammar/' + GRAMMAR[i - 1].id}>→ {GRAMMAR[i - 1].title}</a>}
-        {GRAMMAR[i + 1] && <a className="btn ghost" href={'#/grammar/' + GRAMMAR[i + 1].id}>{GRAMMAR[i + 1].title} ←</a>}
+      <div className="lesson-end"><div className="pn" dir="ltr">
+        {GRAMMAR[i - 1] ? <a className="btn ghost" href={'#/grammar/' + GRAMMAR[i - 1].id}>← {GRAMMAR[i - 1].title}</a> : <span />}
+        {GRAMMAR[i + 1] && <a className="btn ghost" href={'#/grammar/' + GRAMMAR[i + 1].id}>{GRAMMAR[i + 1].title} →</a>}
       </div></div>
     </div>
   )
@@ -456,8 +533,10 @@ function ReviewPage({ id }) {
   if (!r) return <p>Not found</p>
   return (
     <div className="lesson">
-      <h1 className="lesson-title" dir="ltr">Consolidation Review {r.id}</h1>
+      <h1 className="lesson-title" dir="ltr">🧩 Revision Test {r.id} <small>(Consolidation Review)</small></h1>
       <p className="ar-big">{r.titleAr}</p>
+      <div className="gsum"><b>What is this?</b> <span>A cumulative revision test from the Ministry book on Units {r.id === 'A' ? '1 & 2' : '3 & 4'}. It mixes reading, vocabulary, grammar and writing from both units, and every question is solved.</span></div>
+      <div className="lbar" dir="ltr"><SectionSelect blocks={r.blocks} label="Parts of this test" k={r.id} /></div>
       <Blocks blocks={r.blocks} />
     </div>
   )

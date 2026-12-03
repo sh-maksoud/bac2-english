@@ -159,6 +159,7 @@ function QABlock({ b, pid }) {
       tools={b.items.some((x) => x.a || x.aAr) ? <button className="mini" onClick={() => setAll(!all)}>{all ? 'Hide all answers' : 'Show all answers'}</button> : null}
     >
       <Note text={b.note} />
+      {b.noteAr && <Note text={b.noteAr} />}
       {b.example && <div className="example"><Tap text={b.example} /></div>}
       <ol className="qa-list">
         {b.items.map((it, i) => <QAItem key={i} it={it} idx={i} showAll={all} pid={pid} />)}
@@ -241,7 +242,8 @@ function VocabBlock({ b }) {
               <div className="vw" dir="ltr"><SpeakBtn text={v.w} /> <SaveWord w={v.w} ar={v.ar} small /> <b><Tap text={v.w} /></b>{v.pos && <i> ({v.pos})</i>}</div>
               <div className="var">{v.ar}</div>
               {v.m && <Tap text={v.m} as="div" className="vm" />}
-              {v.ex && <div className="vex"><Tap text={v.ex} /></div>}
+              {v.ex && <div className="vex" dir="ltr"><span className="vex-l">e.g.</span> <Tap text={v.ex} /> <SpeakBtn text={v.ex} /></div>}
+              {v.exAr && <div className="vex-ar">{v.exAr}</div>}
             </div>
           ))}
         </div>
@@ -254,6 +256,7 @@ function VocabBlock({ b }) {
               <div className="flash-back">
                 <div className="var big">{cur.ar}</div>
                 {cur.m && <div className="vm" dir="ltr">{cur.m}</div>}
+                {cur.ex && <div className="vex" dir="ltr">{cur.ex}</div>}
               </div>
             )}
           </div>

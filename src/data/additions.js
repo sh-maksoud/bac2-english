@@ -74,7 +74,7 @@ export const ADDITIONS = {
       modelAr: 'في رأيي أفضل طريقة هي استبدال بعض ساعات الشاشة بأنشطة عائلية وخارجية. أولًا، نستغل ثقافة الأسرة المصرية: وجبات بدون موبايل ونزهات مسائية على الكورنيش. ثانيًا، نضع حدودًا واضحة مثل ترك الموبايل قبل النوم بساعة، والتسجيل يوضح أن من يضعون حدودًا يشعرون بتحكم أكبر. أخيرًا، تقدم المدارس ومراكز الشباب أندية رياضة وفنون بأسعار مناسبة لأن هذه الأنشطة تقدم ما لا تقدمه الشاشات. في الختام، الحل هو التوازن وليس المنع. شكرًا.',
     },
     {
-      type: 'qa', title: 'Peer Assessment & Self-Reflection after your presentation', items: [
+      type: 'qa', title: 'Peer Assessment & Self-Reflection after your presentation', titleAr: 'تقييم الزملاء والتأمل الذاتي بعد العرض', note: 'Peer assessment = your classmates give you feedback on your presentation. Self-reflection = you think about what you did well and what you will improve next time.', noteAr: 'تقييم الزملاء: زملاؤك في الفصل يقيّمون عرضك ويعطونك ملاحظات. التأمل الذاتي: تفكر بنفسك فيما أجدت فيه وما ستحسّنه في المرة القادمة.', items: [
         q('Discuss', 'What did you do well? Which language features did you use (evidence, opinion, contrast, concluding)? What would you improve?', 'ماذا أجدت؟ وما الأدوات اللغوية التي استخدمتها؟ وماذا ستحسّن؟', 'I introduced the topic clearly and supported my points with evidence from the audio. I used “Firstly”, “However” and “In conclusion”. Next time I would look at the audience more and speak more slowly.', 'قدّمت الموضوع بوضوح ودعمت نقاطي بأدلة من التسجيل، واستخدمت Firstly وHowever وIn conclusion. المرة القادمة سأنظر للجمهور أكثر وأتكلم أبطأ.'),
       ],
     },

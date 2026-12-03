@@ -6,10 +6,19 @@ import { unit5 } from './units/unit5.js'
 import { reviewA, reviewB } from './reviews.js'
 import { applyAdditions } from './additions.js'
 import { applyScripts } from './scripts.js'
+import { EXAMPLES } from './examples.js'
 
 export const UNITS = [unit1, unit2, unit3, unit4, unit5]
 UNITS.forEach((u) => u.lessons.forEach((l) => { l.unit = u.id }))
 export const ALL_LESSONS = UNITS.flatMap((u) => u.lessons)
 applyAdditions(ALL_LESSONS)
 applyScripts(ALL_LESSONS)
+ALL_LESSONS.forEach((l) => l.blocks.forEach((b) => {
+  if (b.type !== 'vocab') return
+  b.items.forEach((v) => {
+    const e = EXAMPLES[String(v.w).toLowerCase()]
+    if (!e) return
+    if (!v.ex) { v.ex = e[0]; v.exAr = e[1] }
+  })
+}))
 export const REVIEWS = [reviewA, reviewB]

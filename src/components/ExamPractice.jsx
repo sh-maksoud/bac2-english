@@ -103,6 +103,27 @@ function TransTask({ t, n, reveal, onScore }) {
   )
 }
 
+/* ---------- translation in exam format: one paragraph each way (4 marks) ---------- */
+function TransExam({ units }) {
+  const pick = () => {
+    const inU = (x) => units.includes(x.u)
+    return [shuffle(TRANSLATION.filter((t) => inU(t) && t.dir === 'en-ar'))[0], shuffle(TRANSLATION.filter((t) => inU(t) && t.dir === 'ar-en'))[0]]
+  }
+  const [pair, setPair] = useState(pick)
+  const [n, setN] = useState(0)
+  const [sc, setSc] = useState({})
+  const total = (sc[0] || 0) + (sc[1] || 0)
+  return (
+    <section className="block trans-exam">
+      <header className="block-head"><h3 className="en-title" dir="ltr">📝 Translation – exam format <small>(4 marks)</small></h3>
+        <button className="mini" onClick={() => { setPair(pick()); setN(n + 1); setSc({}) }}>🔄 New test</button></header>
+      <p className="note" dir="ltr">Exactly like the exam: A) translate the paragraph into Arabic (2 marks); B) translate the paragraph into English (2 marks).</p>
+      <ol className="qa-list">{pair.filter(Boolean).map((t, i) => <TransTask key={n + '-' + i} t={t} n={i === 0 ? 'A' : 'B'} onScore={(v) => setSc((s) => (s[i] === v ? s : { ...s, [i]: v }))} />)}</ol>
+      <div className="tr-total" dir="ltr">Your mark: <b>{total} / 4</b></div>
+    </section>
+  )
+}
+
 /* ---------- rephrase ---------- */
 function RephraseTask({ r, n, reveal, onScore }) {
   const [txt, setTxt] = useState('')
@@ -283,7 +304,8 @@ export function ExamPracticePage({ tab }) {
       {cur === 'mock' && <MockExam key={units.join()} units={units} />}
       {cur === 'two' && <><p className="note" dir="ltr">Choose the TWO correct answers from a, b, c, d or e.</p><ol className="qa-list">{TWO5.filter(inU).map((it, i) => <Two5 key={unit + '-' + i} it={it} n={i + 1} />)}</ol></>}
       {cur === 'read' && READING.filter(inU).map((r) => <ReadingTask key={r.id} r={r} />)}
-      {cur === 'trans' && <><p className="note">💡 Write your translation first, then press “Check”. You will see the model answer and which key words you used. Translate the meaning, not word by word, and keep the same tense.</p>
+      {cur === 'trans' && <TransExam key={'te' + units.join()} units={units} />}
+      {cur === 'trans' && <><h3 className="sec-title" dir="ltr">All translation exercises ({TRANSLATION.filter(inU).length})</h3><p className="note">💡 Write your translation first, then press “Check”. You will see the model answer and which key words you used. Translate the meaning, not word by word, and keep the same tense.</p>
         <ol className="qa-list">{TRANSLATION.filter(inU).map((x, i) => <TransTask key={unit + '-' + i} t={x} n={i + 1} />)}</ol></>}
       {cur === 'reph' && <><p className="note" dir="ltr">Rewrite each sentence using the word(s) in brackets. Your answer is checked automatically against the accepted answers.</p>
         <ol className="qa-list">{REPHRASE.filter(inU).map((r, i) => <RephraseTask key={unit + '-' + i} r={r} n={i + 1} />)}</ol></>}

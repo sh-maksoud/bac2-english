@@ -94,6 +94,15 @@ export function speak(text, id = text, rate) {
   notify()
   synth.speak(u)
 }
+export function useAnySpeaking() {
+  const [cur, setCur] = useState(currentId)
+  useEffect(() => { listeners.add(setCur); return () => listeners.delete(setCur) }, [])
+  return cur
+}
+export function stopSpeaking() {
+  try { window.speechSynthesis.cancel() } catch (e) {}
+  currentId = null; notify()
+}
 export function useSpeaking(id) {
   const [on, setOn] = useState(currentId === id)
   useEffect(() => {

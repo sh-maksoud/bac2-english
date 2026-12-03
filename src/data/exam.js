@@ -175,10 +175,10 @@ export const ESSAYS = [
 ]
 
 /* ---------- second set ---------- */
-import { TWO5_B, READING_B, TRANSLATION_B, REPHRASE_B, STORY_B, ESSAYS_B } from './exam2.js'
+import { TWO5_B, READING_B, TRANSLATION_B, TRANSLATION_C, REPHRASE_B, STORY_B, ESSAYS_B } from './exam2.js'
 TWO5.push(...TWO5_B)
 READING.push(...READING_B)
-TRANSLATION.push(...TRANSLATION_B)
+TRANSLATION.push(...TRANSLATION_B, ...TRANSLATION_C)
 REPHRASE.push(...REPHRASE_B)
 STORY.push(...STORY_B)
 ESSAYS.push(...ESSAYS_B)

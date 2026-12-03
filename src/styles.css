@@ -611,3 +611,7 @@ td .en { font-size: 15px; }
   .unit-card p { font-size: 12.5px; margin: 2px 0; }
   .unit-card .ucount { font-size: 12px; }
 }
+.story-card { border-top-color: #9c6644; } .story-card .concept { color: #9c6644; }
+.unit-card.rev-card, .unit-card.plain { direction: ltr; text-align: left; }
+.unit-card.rev-card p { direction: rtl; text-align: right; }
+.unit-card.plain h3, .rev-card .concept { direction: ltr; text-align: left; }

@@ -243,6 +243,18 @@ function Home() {
             <p>{r.titleAr}</p>
           </a>
         ))}
+        <a href={STORY_URL} target="_blank" rel="noreferrer" className="unit-card rev-card story-card">
+          <span className="concept">The set story ↗</span>
+          <h3>📖 The Lost World</h3>
+          <p>العالم المفقود</p>
+        </a>
+      </div>
+
+      <h2 className="sec-title">More Sections</h2>
+      <div className="unit-grid small">
+        <a className="unit-card plain" href="#/grammar"><h3>📘 Grammar</h3><p>{GRAMMAR.length} rules with explanations, examples, tips and solved exercises</p></a>
+        <a className="unit-card plain" href="#/vocab"><h3>🔤 Word Bank</h3><p>All the course words with meanings, pronunciation and flashcards</p></a>
+        <a className="unit-card plain" href="#/tips"><h3>🎯 Exam Tips</h3><p>How to answer JRE, T/F/NG and writing questions</p></a>
       </div>
       <details className="howto">
         <summary>💡 How to use this site</summary>
@@ -253,14 +265,6 @@ function Home() {
           <div><b>✔</b><span><strong>Every question</strong> has a model answer with translation</span></div>
         </div>
       </details>
-
-      <h2 className="sec-title">More Sections</h2>
-      <div className="unit-grid small">
-        <a className="unit-card plain" href="#/grammar"><h3>📘 Grammar</h3><p>{GRAMMAR.length} rules with explanations, examples, tips and solved exercises</p></a>
-        <a className="unit-card plain" href="#/vocab"><h3>🔤 Word Bank</h3><p>All the course words with meanings, pronunciation and flashcards</p></a>
-        <a className="unit-card plain" href="#/tips"><h3>🎯 Exam Tips</h3><p>How to answer JRE, T/F/NG and writing questions</p></a>
-        <a className="unit-card plain" href={STORY_URL} target="_blank" rel="noreferrer"><h3>📖 The Lost World</h3><p>The set story</p></a>
-      </div>
     </div>
   )
 }

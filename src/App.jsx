@@ -1,3 +1,4 @@
+import { Mixed } from './components/Mixed.jsx'
 import { useEffect, useMemo, useState } from 'react'
 import { useAnySpeaking, stopSpeaking, doneStore, progStore, visitStore, markVisit, resetProgress, useRoute, go, useStored, registerWords, useArMode, setArMode, voiceStore, rateStore, tapStore, VOICE_SLOTS, voiceFor, speak } from './lib.js'
 import { Logo } from './components/Logo.jsx'
@@ -523,7 +524,7 @@ function GrammarPage({ id }) {
       <div className="crumbs"><a href="#/grammar">Grammar</a> · <a href={'#/unit/' + g.unit}>Unit {g.unit}</a>{(() => { const l = ALL_LESSONS.find((x) => x.blocks.some((b) => b.type === 'grammar' && b.ref === g.id)) || ALL_LESSONS.find((x) => x.id === GRAMMAR_EXTRA[g.id]); return l ? <> · <a href={'#/lesson/' + l.id}>Lesson {l.id}: {l.title}</a></> : null })()}</div>
       <h1 className="lesson-title" dir="ltr"><span>U{g.unit}</span> <Tap text={g.title} /></h1>
       <p className="ar-big">{g.titleAr}</p>
-      {g.summary && <div className="gsum gsum-ar" dir="rtl"><b>باختصار:</b> <span>{g.summary}</span></div>}
+      {g.summary && <div className="gsum gsum-ar" dir="rtl"><b>باختصار:</b> <Mixed text={g.summary} /></div>}
       <GrammarBar g={g} />
       <Blocks blocks={g.blocks} />
       <div className="lesson-end"><div className="pn" dir="ltr">

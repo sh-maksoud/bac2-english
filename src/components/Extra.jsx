@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Tap, SpeakBtn, SaveWord } from './Tap.jsx'
+import { Mixed } from './Mixed.jsx'
 import { progStore, fixedStore, notebookStore, toggleWord, speak, useArMode } from '../lib.js'
 import { UNITS, ALL_LESSONS } from '../data/index.js'
 import { GRAMMAR } from '../data/grammar.js'
 import { SUMMARIES } from '../data/summaries.js'
 
-const Ar = ({ children, cls = '' }) => (useArMode() ? <p className={'ar-line ' + cls}>{children}</p> : null)
+const Ar = ({ children, cls = '' }) => (useArMode() ? <p className={'ar-line ' + cls}>{typeof children === 'string' ? <Mixed text={children} /> : children}</p> : null)
 
 /* ================= Unit summary ================= */
 export function SummaryPage({ unit }) {
@@ -270,12 +271,12 @@ export function ExamGuidePage() {
             <span className={'cov ' + COVER[s.cover][1]}>{COVER[s.cover][0]}</span>
           </header>
           <p dir="ltr"><b>What comes in the exam:</b> {s.q}</p>
-          {ar && <p className="ar-line">{s.ar}</p>}
+          {ar && <p className="ar-line"><Mixed text={s.ar} /></p>}
           <p dir="ltr"><b>For full marks:</b> {s.need}</p>
           {ar && <p className="ar-line">{s.needAr}</p>}
           <div className="exam-links" dir="ltr"><b>On this site:</b> {s.links.map(([h, l]) => <a key={h} href={h} {...(h.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}>{l}</a>)}</div>
           {s.note && <p className="note" dir="ltr">⚠️ {s.note}</p>}
-          {s.note && ar && <p className="ar-line">{s.noteAr}</p>}
+          {s.note && ar && <p className="ar-line"><Mixed text={s.noteAr} /></p>}
           {s.n === '5' && (
             <div className="essay-crit" dir="ltr">
               <b>Essay marking (5 marks – 1 mark each):</b>

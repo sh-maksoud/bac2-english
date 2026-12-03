@@ -1,3 +1,4 @@
+import { Mixed, HAS_AR, startsAr } from './Mixed.jsx'
 import { useState } from 'react'
 import { Tap, SpeakBtn, SaveWord } from './Tap.jsx'
 import { go, useArMode, recordAnswer } from '../lib.js'
@@ -32,7 +33,7 @@ function ArAnswer({ ar }) {
 const isEnglish = (t) => typeof t === 'string' && /[A-Za-z]{3}/.test(t) && !/[\u0600-\u06FF]/.test(t)
 function Note({ text }) {
   if (!text) return null
-  return isEnglish(text) ? <div className="note"><Tap text={text} /></div> : <p className="note ar-note">{text}</p>
+  return isEnglish(text) ? <div className="note"><Tap text={text} /></div> : <p className="note ar-note"><Mixed text={text} /></p>
 }
 
 function Section({ title, titleAr, children, tools, kind = '' }) {
@@ -243,7 +244,7 @@ function VocabBlock({ b }) {
               <div className="var">{v.ar}</div>
               {v.m && <Tap text={v.m} as="div" className="vm" />}
               {v.ex && <div className="vex" dir="ltr"><span className="vex-l">e.g.</span> <Tap text={v.ex} /> <SpeakBtn text={v.ex} /></div>}
-              {v.exAr && <div className="vex-ar">{v.exAr}</div>}
+              {v.exAr && <div className="vex-ar"><Mixed text={v.exAr} /></div>}
             </div>
           ))}
         </div>
@@ -274,11 +275,35 @@ function VocabBlock({ b }) {
 }
 
 /* ---------- tips / tricks ---------- */
+
+/* a tip like "rule: ✘ wrong ✔ right" -> rule on one line, examples on their own lines */
+function TipText({ text }) {
+  const t = String(text)
+  if (t.includes('\n')) {
+    const [head, ...lines] = t.split('\n')
+    return <><Mixed text={head} />{lines.map((l, i) => /^[✘✔]/.test(l)
+      ? <span key={i} dir="ltr" className={'tip-ex ' + (l.startsWith('✘') ? 'bad' : 'good')}>{l}</span>
+      : <span key={i} className="tip-line"><Mixed text={l} /></span>)}</>
+  }
+  const parts = t.split(/\s(?=[✘✔]\s)/)
+  if (parts.length < 2 || !HAS_AR.test(parts[0])) return <Mixed text={t} />
+  return (
+    <>
+      <Mixed text={parts[0]} />
+      {parts.slice(1).map((p, i) => {
+        const m = p.match(/^(.*?)\s*([(\[–-]?\s*[^A-Za-z]*[\u0600-\u06FF].*)$/)
+        const ex = m ? m[1] : p, note = m ? m[2].replace(/^[(\[–-]\s*/, '').replace(/[)\].]+$/, '') : ''
+        return <span key={i} className="tip-exw"><span dir="ltr" className={'tip-ex ' + (p.startsWith('✘') ? 'bad' : 'good')}>{ex}</span>{note && <span className="tip-note"><Mixed text={note} /></span>}</span>
+      })}
+    </>
+  )
+}
+
 function TipBlock({ b }) {
   return (
     <Section kind="tip" titleAr={b.titleAr || 'تريكات وملاحظات مهمة'} title={b.title || '💡 Tips & Tricks'}>
       <ul className="tips">
-        {b.items.map((t, i) => <li key={i}>{typeof t === 'string' ? t : <><Tap text={t.en} /> — <span>{t.ar}</span></>}</li>)}
+        {b.items.map((t, i) => <li key={i} dir={typeof t === 'string' && startsAr(t) ? 'rtl' : 'ltr'}>{typeof t === 'string' ? <TipText text={t} /> : <><Tap text={t.en} /> — <Mixed text={t.ar} /></>}</li>)}
       </ul>
     </Section>
   )
@@ -342,11 +367,11 @@ function TableBlock({ b }) {
         <table dir="ltr">
           {b.head && <thead><tr>{b.head.map((h, i) => <th key={i}><Tap text={h} /></th>)}</tr></thead>}
           <tbody>
-            {b.rows.map((r, i) => <tr key={i}>{r.map((c, k) => <td key={k}><Tap text={c} /></td>)}</tr>)}
+            {b.rows.map((r, i) => <tr key={i}>{r.map((c, k) => <td key={k}>{/[\u0600-\u06FF]/.test(c) ? <Mixed text={c} /> : <Tap text={c} />}</td>)}</tr>)}
           </tbody>
         </table>
       </div>
-      {b.ar && <p className="ar-line">{b.ar}</p>}
+      {b.ar && <p className="ar-line"><Mixed text={b.ar} /></p>}
     </Section>
   )
 }
@@ -356,7 +381,7 @@ function IntroBlock({ b }) {
   return (
     <div className="intro">
       <Tap text={b.en} as="p" />
-      {g && b.ar && <p className="ar-para">{b.ar}</p>}
+      {g && b.ar && <p className="ar-para"><Mixed text={b.ar} /></p>}
     </div>
   )
 }
@@ -376,7 +401,7 @@ function ListBlock({ b }) {
   return (
     <Section title={b.title} titleAr={b.titleAr}>
       <ul className="biling">
-        {b.items.map((x, i) => <li key={i}><Tap text={x.en} as="div" />{x.ar && <div className="ar-line">{x.ar}</div>}</li>)}
+        {b.items.map((x, i) => <li key={i}><Tap text={x.en} as="div" />{x.ar && <div className="ar-line"><Mixed text={x.ar} /></div>}</li>)}
       </ul>
     </Section>
   )

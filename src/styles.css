@@ -615,3 +615,17 @@ td .en { font-size: 15px; }
 .unit-card.rev-card, .unit-card.plain { direction: ltr; text-align: left; }
 .unit-card.rev-card p { direction: rtl; text-align: right; }
 .unit-card.plain h3, .rev-card .concept { direction: ltr; text-align: left; }
+
+/* v10 mixed Arabic/English tips */
+.tips li[dir="rtl"]{text-align:right;line-height:1.9}
+.mixed .en-run{direction:ltr;unicode-bidi:isolate;font-family:inherit;background:rgba(37,99,235,.07);border-radius:5px;padding:0 4px;margin:0 2px;white-space:normal;display:inline}
+.tip-ex{display:block;direction:ltr;text-align:left;margin:6px 0 0;padding:5px 10px;border-radius:8px;font-weight:600;line-height:1.5}
+.tip-ex.bad{background:#fdecec;color:#b42318;border-left:3px solid #e5484d}
+.tip-ex.good{background:#e9f8ef;color:#137333;border-left:3px solid #2f9e5b}
+.ar-line .mixed{display:block}
+.mixed .en-run.long{display:inline-block;max-width:100%;text-align:left;vertical-align:top}
+.mixed .en-run.short{white-space:nowrap}
+.tip-line{display:block;margin:5px 0 0;padding:4px 10px;border-radius:8px;background:rgba(0,0,0,.035)}
+.tip-exw{display:block}
+.tip-note{display:block;font-size:.85em;opacity:.75;margin:2px 4px 0}
+li[dir="ltr"] .mixed.m-ltr{text-align:left}

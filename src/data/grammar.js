@@ -39,7 +39,7 @@ export const GRAMMAR = [
       {
         type: 'tip', items: [
           'خطوات التحويل للحياد: ① شيل الكلمات المطلقة (all, always, never) ② حط some / many ③ استخدم may / might / could ④ ابدأ بـ Research suggests…',
-          'في سؤال "Which technique is used?": لو في سؤال مش مستني إجابة = Rhetorical question. لو في very / extremely = Intensifier. لو may / might = Hedging. لو always / every = Absolute.',
+          'في سؤال "Which technique is used?" بص على الكلمات:\nسؤال مش مستني إجابة ← Rhetorical question\nvery / extremely ← Intensifier\nmay / might ← Hedging\nalways / every ← Absolute',
         ],
       },
       {
@@ -78,7 +78,7 @@ export const GRAMMAR = [
       {
         type: 'tip', items: [
           'فاعل العبارة لازم = فاعل الجملة الرئيسية. ✘ Walking in the park, the rain started. ✔ Walking in the park, I got caught in the rain.',
-          'Having + p.p. لما الحدث الأول خلص قبل التاني (Having finished…).',
+          'نستخدم Having + p.p. لما الحدث الأول يخلص قبل التاني: ✔ Having finished my homework, I went out.',
           'بعد العبارة في أول الجملة نحط فاصلة (,).',
         ],
       },
@@ -117,7 +117,7 @@ export const GRAMMAR = [
       {
         type: 'tip', items: [
           'ممنوع تكرار الضمير بعد who/which: ✘ The man who he helped me ✔ The man who helped me.',
-          'who للعاقل فقط، which لغير العاقل: ✘ Teenagers which practise… ✔ Teenagers who practise… (سؤال في Consolidation Review A).',
+          'نستخدم who للعاقل فقط، و which لغير العاقل (سؤال في Revision Test A): ✘ Teenagers which practise… ✔ Teenagers who practise…',
           'بعد الفاصلة ممنوع that: ✘ The GEM, that opened in 2025 ✔ The GEM, which opened in 2025.',
         ],
       },
@@ -155,7 +155,7 @@ export const GRAMMAR = [
       {
         type: 'tip', items: [
           'ممنوع will أو would في جملة If نفسها: ✘ If schools will offer… ✔ If schools offer…',
-          'Type 2: If I were you… (were مع كل الضمائر في الأسلوب الرسمي).',
+          'في النوع الثاني نستخدم were مع كل الضمائر في الأسلوب الرسمي: ✔ If I were you… ✔ If she were here…',
           'لو الجملة فيها had + p.p. في جزء If → الجواب would have + p.p.',
         ],
       },
@@ -211,7 +211,7 @@ export const GRAMMAR = [
       {
         type: 'tip', items: [
           'خطأ شائع: ✘ She suggested to take a break ✔ She suggested taking a break (سؤال في المراجعة A).',
-          'look forward to / be used to / get used to / object to → to هنا حرف جر فبعدها ing: I look forward to meeting you.',
+          'بعد التعبيرات دي to حرف جر، فبعدها فعل + ing:\nlook forward to / be used to\nget used to / object to\n✔ I look forward to meeting you.',
         ],
       },
       {
@@ -249,7 +249,7 @@ export const GRAMMAR = [
       {
         type: 'tip', items: [
           'While + past continuous, past simple: While I was cycling, my phone rang.',
-          'By the time + past simple, past perfect: By the time we arrived, the tour had started. (سؤال في المراجعة A).',
+          'بعد By the time ماضي بسيط، والجملة التانية ماضي تام (سؤال في Revision Test A): ✔ By the time we arrived, the tour had started.',
         ],
       },
       {
@@ -328,9 +328,9 @@ export const GRAMMAR = [
       },
       {
         type: 'tip', items: [
-          'at the end of the day = في نهاية اليوم | in the end = في النهاية (بعد كل شيء).',
-          'arrive in (مدينة/دولة) – arrive at (مكان محدد: the museum, the station).',
-          'in the morning / afternoon / evening لكن at night.',
+          'فرّق بينهم:\nat the end of the day = في نهاية اليوم\nin the end = في النهاية (بعد كل شيء)',
+          'مع arrive:\narrive in + مدينة أو دولة\narrive at + مكان محدد (the museum, the station)',
+          'نقول in مع أجزاء اليوم، لكن at مع night:\nin the morning / afternoon / evening\nat night',
         ],
       },
       {
@@ -363,7 +363,7 @@ export const GRAMMAR = [
         type: 'tip', items: [
           '✘ Despite the museum is modern ✔ Although the museum is modern ✔ Despite the museum being modern ✔ Despite the fact that the museum is modern.',
           'ممنوع but مع although في نفس الجملة: ✘ Although it is old, but it is beautiful.',
-          'In spite of = Despite (نفس القاعدة). ✘ In spite the museum…',
+          'التعبير In spite of نفس قاعدة Despite، ولازم of: ✘ In spite the museum… ✔ In spite of the museum…',
         ],
       },
       {
@@ -394,7 +394,7 @@ export const GRAMMAR = [
       {
         type: 'tip', items: [
           'المفعول يبقى فاعل، والفعل = be (بنفس زمن الجملة) + p.p.، والفاعل الأصلي بعد by (لو مهم).',
-          'The inscriptions were translated by experts. ✔ (were مع الجمع + translated) – سؤال في المراجعة B.',
+          'الفاعل جمع → were + التصريف الثالث (سؤال في المراجعة B): ✔ The inscriptions were translated by experts.',
         ],
       },
       {
@@ -477,9 +477,9 @@ export const GRAMMAR = [
       },
       {
         type: 'tip', items: [
-          'He/She/It/المفرد → has. I/You/We/They/الجمع → have.',
+          'المفرد والجمع:\nHe / She / It + المفرد ← has\nI / You / We / They + الجمع ← have',
           'Recently, in recent years, so far, up to now → present perfect: Food waste has become a serious global problem in recent years.',
-          'yet تيجي في آخر الجملة: Many supermarkets have not changed their practices yet.',
+          'كلمة yet تيجي في آخر الجملة: ✔ Many supermarkets have not changed their practices yet.',
         ],
       },
       {
@@ -511,8 +511,8 @@ export const GRAMMAR = [
       },
       {
         type: 'tip', items: [
-          'الترقيم: ; however, / ; therefore, في نص الجملة. أو في أول جملة جديدة: However, …',
-          '✘ because of users check it ✔ because users check it (because of + اسم فقط).',
+          'الترقيم مع however و therefore: في نص الجملة قبلها فاصلة منقوطة وبعدها فاصلة، أو في أول جملة جديدة وبعدها فاصلة. ✔ It was expensive; however, many people bought it. ✔ It was expensive. However, many people bought it.',
+          'بعد because of اسم فقط، وبعد because جملة: ✘ because of users check it ✔ because users check it',
         ],
       },
       {
@@ -566,8 +566,8 @@ export const GRAMMAR = [
       },
       {
         type: 'tip', items: [
-          'result in = يؤدي إلى (بعدها النتيجة) | result from = ينتج عن (بعدها السبب).',
-          'As a result of + اسم (As a result of poor storage, …) لكن As a result, + جملة.',
+          'فرّق بينهم:\nresult in = يؤدي إلى (بعدها النتيجة)\nresult from = ينتج عن (بعدها السبب)',
+          'بعد As a result of اسم، لكن As a result, بعدها جملة: ✔ As a result of poor storage, … ✔ As a result, food was wasted.',
         ],
       },
       {
